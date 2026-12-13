@@ -6,23 +6,40 @@
     <style>
         body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; color: #1e293b; }
         h1, h2 { color: #0f172a; }
+        ul { margin: 0 0 1em 0; }
     </style>
 </head>
 <body>
     <h1>Privacy Policy for Vasthav AI Shield</h1>
     <p><strong>Effective Date:</strong> December 2026</p>
-    <p>Vasthav AI ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how our mobile application and web services handle data.</p>
-    
-    <h2>1. Real-Time Audio & Video Processing</h2>
-    <p>When you explicitly activate the "Live Shield" feature, the app processes short audio and visual segments solely to detect synthetic AI manipulation (deepfakes). All processing occurs ephemerally in memory, and no audio recordings, call logs, or video frames are permanently stored on our servers.</p>
-    
-    <h2>2. Uploaded Files</h2>
+    <p>Vasthav AI ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how our mobile application ("Vasthav AI Shield") and web services handle data, and exactly what each permission the app requests is used for.</p>
+
+    <h2>1. Real-Time Audio &amp; Video Processing (Live Shield)</h2>
+    <p>When you explicitly activate the "Live Shield" feature, the app processes short audio and visual segments solely to detect synthetic AI manipulation (deepfakes) in ongoing calls/video. All processing occurs ephemerally in memory, and no audio recordings or video frames from Live Shield are permanently stored on our servers.</p>
+
+    <h2>2. Uploaded Files &amp; Manual Checks</h2>
     <p>Files manually uploaded or shared to the app for verification are analyzed temporarily and deleted immediately after the authenticity report is generated.</p>
-    
-    <h2>3. Data Sharing & Security</h2>
-    <p>We do not sell, rent, or share user media or personal information with third-party advertisers. All data transmissions are encrypted using industry-standard HTTPS/TLS protocols.</p>
-    
-    <h2>4. Contact Us</h2>
+
+    <h2>3. Call Recording Watcher (optional, user-enabled)</h2>
+    <p>If you choose to point the app at your phone's own call-recording folder, the app automatically checks each new recording file the moment it appears, so ordinary SIM calls can be screened for deepfake/scam audio. The app only reads the folder you explicitly select (via Android's Storage Access Framework); it does not browse the rest of your storage. Recording audio is sent to our server only for this automated analysis and is not permanently stored after the check completes.</p>
+
+    <h2>4. Caller ID &amp; Spam Number Check (optional, user-enabled)</h2>
+    <p>If you turn on Caller ID, the app reads the incoming phone number of a call (using the READ_PHONE_STATE and READ_CALL_LOG permissions) solely to check that number against our crowdsourced spam/scam database and show you a warning before you answer. This is the only use we make of these permissions.</p>
+    <p>When you use this feature, the phone number (not your name, contacts, or any other call log data) may be sent to our server to look up or record whether it has been reported as a scam/spam number by the community. This is why the feature requires READ_CALL_LOG on Android 10 and above. We do not read, store, or transmit your actual call history beyond the single incoming number needed for a live check.</p>
+
+    <h2>5. Family Protection (optional, user-enabled)</h2>
+    <p>If you add family member phone numbers under Family Protection, those numbers are stored only locally on your device (never uploaded to our servers). When a fake/scam call is detected anywhere in the app, Vasthav AI opens your phone's own Messages app with a warning pre-filled to your saved family numbers — you (or whoever is holding the phone) choose whether to tap Send. The app does not send any SMS silently or automatically on your behalf.</p>
+
+    <h2>6. Notifications &amp; Display-Over-Other-Apps</h2>
+    <p>The app uses the POST_NOTIFICATIONS permission to show you scan results and warnings, and the "display over other apps" (SYSTEM_ALERT_WINDOW) permission to show a live on-screen badge during Live Shield. Neither permission is used to collect any additional data.</p>
+
+    <h2>7. Data Sharing &amp; Security</h2>
+    <p>We do not sell, rent, or share user media or personal information with third-party advertisers. All data transmissions are encrypted using industry-standard HTTPS/TLS protocols. Phone numbers submitted to the Caller ID database are used only for scam-detection lookups within the app.</p>
+
+    <h2>8. Your Choices</h2>
+    <p>Call Recording Watcher, Caller ID, and Family Protection are all optional and off by default — you choose to turn each one on, and you can turn any of them off at any time from within the app, which also revokes the associated Android permission's effect going forward.</p>
+
+    <h2>9. Contact Us</h2>
     <p>For any privacy-related queries, contact us at: support@vasthavai.in</p>
 </body>
 </html>
