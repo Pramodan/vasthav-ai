@@ -66,9 +66,11 @@ class MainActivity : AppCompatActivity() {
 
     // Caller ID & Spam number check: needs READ_PHONE_STATE + READ_CALL_LOG
     // (the latter is required on Android 10+ to read the incoming_number
-    // extra) and SEND_SMS (for Family Protection auto-alerts). Once granted,
-    // we enable the CallerIdReceiver, which is disabled by default in the
-    // manifest so it does nothing until the user explicitly turns this on.
+    // extra). Once granted, we enable the CallerIdReceiver, which is
+    // disabled by default in the manifest so it does nothing until the
+    // user explicitly turns this on. Family Protection alerts use an
+    // smsto: intent (see FamilyProtectionHelper) and need no extra
+    // permission here.
     private val callerIdPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
@@ -162,8 +164,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 val needed = arrayOf(
                     Manifest.permission.READ_PHONE_STATE,
-                    Manifest.permission.READ_CALL_LOG,
-                    Manifest.permission.SEND_SMS
+                    Manifest.permission.READ_CALL_LOG
                 )
                 val missing = needed.filter {
                     ActivityCompat.checkSelfPermission(this@MainActivity, it) !=
@@ -184,7 +185,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         // ---------------------------------------------------------------
-        // Family Protection (auto-SMS alert to saved family numbers)
+        // Family Protection (one-tap SMS alert to saved family numbers,
+        // via an smsto: intent — see FamilyProtectionHelper; no SEND_SMS
+        // permission needed)
         // ---------------------------------------------------------------
         @JavascriptInterface
         fun getFamilyNumbers(): String {
@@ -194,17 +197,6 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun addFamilyNumber(number: String) {
             FamilyProtectionHelper.addNumber(this@MainActivity, number)
-            // Family Protection needs SEND_SMS; ask for it as soon as the
-            // user adds their first number, so the alert works when needed.
-            if (ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.SEND_SMS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                runOnUiThread {
-                    ActivityCompat.requestPermissions(
-                        this@MainActivity, arrayOf(Manifest.permission.SEND_SMS), 102
-                    )
-                }
-            }
         }
 
         @JavascriptInterface
