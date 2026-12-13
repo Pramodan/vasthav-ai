@@ -44,7 +44,7 @@ class LiveShieldService : Service() {
     private val client = OkHttpClient()
 
     // Replace with your live Render backend URL (also update app_ui.html's SERVER_URL)
-    private val baseServerUrl = "https://vasthav-ai.onrender.com"
+    private val baseServerUrl = "https://sathyam-ai.onrender.com"
     private val audioEndpoint = "$baseServerUrl/analyze/live-chunk"
     private val videoEndpoint = "$baseServerUrl/analyze/video-frame"
 
