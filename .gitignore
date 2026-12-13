@@ -1,0 +1,17 @@
+# Android
+*.iml
+.gradle/
+local.properties
+.idea/
+*.apk
+*.aab
+build/
+captures/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Secrets
+.env

@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+requests
+python-multipart
+librosa
+numpy
+opencv-python-headless
+pillow
+razorpay

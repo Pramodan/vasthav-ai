@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sathyam AI App</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        body { background: #0b1120; color: #f8fafc; font-family: sans-serif; padding: 20px; margin: 0; }
+        .card { background: #1e293b; padding: 20px; border-radius: 16px; margin-bottom: 20px; }
+        h1 { color: #38bdf8; text-align: center; font-size: 22px; }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 10px; }
+        .btn-blue { background: #0284c7; color: white; }
+        .btn-green { background: #22c55e; color: #052e16; }
+        .btn-gold { background: #f59e0b; color: #0f172a; }
+        input[type="file"], input[type="text"] { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; }
+        #result { margin-top: 15px; padding: 14px; border-radius: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+<h1>🛡️ Sathyam AI Shield</h1>
+
+<div class="card">
+    <div id="statusText" style="text-align:center; font-weight:bold;">🔴 ലൈവ് ഷീൽഡ് ഓഫാണ്</div>
+    <button class="btn btn-blue" id="shieldBtn" onclick="toggleShield()">ലൈവ് പ്രൊട്ടക്ഷൻ ഓൺ ആക്കുക</button>
+</div>
+
+<div class="card">
+    <strong>📂 പഴയ ഫയലുകളോ ലിങ്കുകളോ പരിശോധിക്കുക</strong>
+    <input type="file" id="fileInput" accept="audio/*,video/*">
+    <input type="text" id="linkInput" placeholder="വീഡിയോ ലിങ്ക് ഇവിടെ പേസ്റ്റ് ചെയ്യുക...">
+    <button class="btn btn-blue" onclick="checkFile()">പരിശോധിക്കുക</button>
+    <div id="result"></div>
+</div>
+
+<div class="card" id="proCard">
+    <strong>👑 Pro പ്ലാൻ (₹99 / മാസം)</strong>
+    <p style="font-size:13px; color:#94a3b8;">24x7 ലൈവ് കോൾ & വീഡിയോ സുരക്ഷയ്ക്കും പരിധിയില്ലാത്ത പരിശോധനയ്ക്കും.</p>
+    <button class="btn btn-gold" onclick="buyPro('pro')">₹99 നൽകി Pro ആക്കുക</button>
+</div>
+
+<script>
+    const SERVER_URL = "https://your-render-server.onrender.com";
+    let shieldOn = false;
+
+    function toggleShield() {
+        shieldOn = !shieldOn;
+        const btn = document.getElementById('shieldBtn');
+        const txt = document.getElementById('statusText');
+        if (shieldOn) {
+            btn.className = "btn btn-green";
+            btn.innerText = "ലൈവ് ഷീൽഡ് ഓൺ ആണ് (ഓഫ് ആക്കുക)";
+            txt.innerText = "🟢 ബാക്ക്ഗ്രൗണ്ട് സുരക്ഷ സജീവം";
+            if (window.AndroidBridge) AndroidBridge.startLiveProtection();
+        } else {
+            btn.className = "btn btn-blue";
+            btn.innerText = "ലൈവ് പ്രൊട്ടക്ഷൻ ഓൺ ആക്കുക";
+            txt.innerText = "🔴 ലൈവ് ഷീൽഡ് ഓഫാണ്";
+            if (window.AndroidBridge) AndroidBridge.stopLiveProtection();
+        }
+    }
+
+    async function checkFile() {
+        const file = document.getElementById('fileInput').files[0];
+        const link = document.getElementById('linkInput').value.trim();
+        const resBox = document.getElementById('result');
+        if (!file && !link) return alert("ദയവായി ഒരു ഫയലോ ലിങ്കോ നൽകുക.");
+
+        resBox.style.display = "block";
+        resBox.style.background = "#334155";
+        resBox.innerText = "AI പരിശോധിക്കുന്നു... കാത്തിരിക്കുക";
+
+        const formData = new FormData();
+        if (file) formData.append("file", file);
+        if (link) formData.append("link", link);
+
+        try {
+            const response = await fetch(`${SERVER_URL}/analyze/file`, { method: "POST", body: formData });
+            const data = await response.json();
+            if (data.is_deepfake) {
+                resBox.style.background = "rgba(239,68,68,0.2)";
+                resBox.style.border = "1px solid #ef4444";
+                resBox.innerHTML = `<strong>🚨 വ്യാജ ഉള്ളടക്കം (${data.confidence}%)</strong><br>${data.details}`;
+            } else {
+                resBox.style.background = "rgba(34,197,94,0.2)";
+                resBox.style.border = "1px solid #22c55e";
+                resBox.innerHTML = `<strong>✅ സുരക്ഷിതം (${data.confidence}%)</strong><br>${data.details}`;
+            }
+        } catch (e) {
+            resBox.innerText = "സെർവറുമായി ബന്ധപ്പെടാൻ സാധിച്ചില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.";
+        }
+    }
+
+    async function buyPro(plan) {
+        const formData = new FormData();
+        formData.append("plan_type", plan);
+        const res = await fetch(`${SERVER_URL}/payment/create-order`, { method: "POST", body: formData });
+        const order = await res.json();
+
+        new Razorpay({
+            key: order.key_id,
+            amount: order.amount,
+            currency: "INR",
+            name: "Sathyam AI",
+            order_id: order.order_id,
+            handler: function () {
+                localStorage.setItem("sathyam_pro_active", "true");
+                alert("✅ പേയ്‌മെന്റ് വിജയിച്ചു! Pro പ്ലാൻ സജീവമായി.");
+            }
+        }).open();
+    }
+</script>
+</body>
+</html>
