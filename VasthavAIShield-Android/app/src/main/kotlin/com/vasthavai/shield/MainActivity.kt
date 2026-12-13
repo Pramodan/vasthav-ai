@@ -2,6 +2,7 @@ package com.vasthavai.shield
 
 import android.Manifest
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -63,6 +64,32 @@ class MainActivity : AppCompatActivity() {
         webView.evaluateJavascript("onCallWatcherStarted && onCallWatcherStarted()", null)
     }
 
+    // Caller ID & Spam number check: needs READ_PHONE_STATE + READ_CALL_LOG
+    // (the latter is required on Android 10+ to read the incoming_number
+    // extra) and SEND_SMS (for Family Protection auto-alerts). Once granted,
+    // we enable the CallerIdReceiver, which is disabled by default in the
+    // manifest so it does nothing until the user explicitly turns this on.
+    private val callerIdPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        if (grants[Manifest.permission.READ_PHONE_STATE] == true &&
+            grants[Manifest.permission.READ_CALL_LOG] == true
+        ) {
+            setCallerIdReceiverEnabled(true)
+        }
+        webView.evaluateJavascript("refreshCallerIdStatus && refreshCallerIdStatus()", null)
+    }
+
+    private fun setCallerIdReceiverEnabled(enabled: Boolean) {
+        val component = ComponentName(this, CallerIdReceiver::class.java)
+        val newState = if (enabled) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        } else {
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        }
+        packageManager.setComponentEnabledSetting(component, newState, PackageManager.DONT_KILL_APP)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -117,6 +144,72 @@ class MainActivity : AppCompatActivity() {
             getSharedPreferences(CallRecordingWatcherService.PREFS, Context.MODE_PRIVATE)
                 .edit().clear().apply()
             stopService(Intent(this@MainActivity, CallRecordingWatcherService::class.java))
+        }
+
+        // ---------------------------------------------------------------
+        // Caller ID & Spam number check
+        // ---------------------------------------------------------------
+        @JavascriptInterface
+        fun isCallerIdActive(): Boolean {
+            val enabledSetting = packageManager.getComponentEnabledSetting(
+                ComponentName(this@MainActivity, CallerIdReceiver::class.java)
+            )
+            return enabledSetting == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        }
+
+        @JavascriptInterface
+        fun startCallerId() {
+            runOnUiThread {
+                val needed = arrayOf(
+                    Manifest.permission.READ_PHONE_STATE,
+                    Manifest.permission.READ_CALL_LOG,
+                    Manifest.permission.SEND_SMS
+                )
+                val missing = needed.filter {
+                    ActivityCompat.checkSelfPermission(this@MainActivity, it) !=
+                        PackageManager.PERMISSION_GRANTED
+                }
+                if (missing.isEmpty()) {
+                    setCallerIdReceiverEnabled(true)
+                    webView.evaluateJavascript("refreshCallerIdStatus && refreshCallerIdStatus()", null)
+                } else {
+                    callerIdPermissionLauncher.launch(missing.toTypedArray())
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun stopCallerId() {
+            setCallerIdReceiverEnabled(false)
+        }
+
+        // ---------------------------------------------------------------
+        // Family Protection (auto-SMS alert to saved family numbers)
+        // ---------------------------------------------------------------
+        @JavascriptInterface
+        fun getFamilyNumbers(): String {
+            return FamilyProtectionHelper.getNumbersAsJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun addFamilyNumber(number: String) {
+            FamilyProtectionHelper.addNumber(this@MainActivity, number)
+            // Family Protection needs SEND_SMS; ask for it as soon as the
+            // user adds their first number, so the alert works when needed.
+            if (ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.SEND_SMS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                runOnUiThread {
+                    ActivityCompat.requestPermissions(
+                        this@MainActivity, arrayOf(Manifest.permission.SEND_SMS), 102
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun removeFamilyNumber(number: String) {
+            FamilyProtectionHelper.removeNumber(this@MainActivity, number)
         }
     }
 }

@@ -13,60 +13,387 @@
         .btn-blue { background: #0284c7; color: white; }
         .btn-green { background: #22c55e; color: #052e16; }
         .btn-gold { background: #f59e0b; color: #0f172a; }
-        input[type="file"], input[type="text"] { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; }
+        .btn-small { width: auto; padding: 8px 14px; font-size: 13px; margin: 4px 4px 0 0; display: inline-block; }
+        input[type="file"], input[type="text"], input[type="tel"], select {
+            width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px;
+            border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box;
+        }
         #result { margin-top: 15px; padding: 14px; border-radius: 10px; display: none; }
+        .family-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+        .family-row span { flex: 1; font-size: 14px; }
+        .remove-btn { background: #dc2626; color: white; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+        .lang-bar { text-align: right; margin-bottom: 10px; }
     </style>
 </head>
 <body>
 
-<h1>🛡️ Vasthav AI Shield</h1>
+<div class="lang-bar">
+    <select id="langSelect" onchange="setLanguage(this.value)">
+        <option value="ml">മലയാളം</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ta">தமிழ்</option>
+        <option value="te">తెలుగు</option>
+        <option value="kn">ಕನ್ನಡ</option>
+    </select>
+</div>
+
+<h1>🛡️ <span data-i18n="appTitle">Vasthav AI Shield</span></h1>
 
 <div class="card">
-    <div id="statusText" style="text-align:center; font-weight:bold;">🔴 ലൈവ് ഷീൽഡ് ഓഫാണ്</div>
-    <button class="btn btn-blue" id="shieldBtn" onclick="toggleShield()">ലൈവ് പ്രൊട്ടക്ഷൻ ഓൺ ആക്കുക</button>
+    <div id="statusText" style="text-align:center; font-weight:bold;" data-i18n="shieldOff">🔴 ലൈവ് ഷീൽഡ് ഓഫാണ്</div>
+    <button class="btn btn-blue" id="shieldBtn" onclick="toggleShield()" data-i18n="shieldOnBtn">ലൈവ് പ്രൊട്ടക്ഷൻ ഓൺ ആക്കുക</button>
 </div>
 
 <div class="card">
-    <strong>📞 സാധാരണ ഫോൺ കോൾ ഓട്ടോ-ചെക്ക്</strong>
-    <p style="font-size:13px; color:#94a3b8; margin-top:6px;">
+    <strong data-i18n="callWatcherTitle">📞 സാധാരണ ഫോൺ കോൾ ഓട്ടോ-ചെക്ക്</strong>
+    <p style="font-size:13px; color:#94a3b8; margin-top:6px;" data-i18n="callWatcherDesc">
         നിങ്ങളുടെ ഫോണിലെ Call Recording ഫീച്ചർ ഓൺ ആക്കിയാൽ, ആ recordings സേവ് ആകുന്ന ഫോൾഡർ ഇവിടെ തിരഞ്ഞെടുക്കുക.
         അതിന് ശേഷം ഓരോ കോൾ കഴിയുമ്പോഴും ആപ്പ് സ്വയം പരിശോധിച്ച് notification ആയി മുന്നറിയിപ്പ് നൽകും —
         ലൈവ് കോളിനിടയിൽ അല്ല, കോൾ കഴിഞ്ഞ ഉടൻ, automatic ആയി.
     </p>
-    <div id="watcherStatus" style="text-align:center; font-weight:bold; margin-top:8px;">🔴 ഓട്ടോ-ചെക്ക് ഓഫാണ്</div>
-    <button class="btn btn-blue" id="watcherBtn" onclick="toggleCallWatcher()">റെക്കോർഡിംഗ് ഫോൾഡർ തിരഞ്ഞെടുക്കുക</button>
+    <div id="watcherStatus" style="text-align:center; font-weight:bold; margin-top:8px;" data-i18n="watcherOff">🔴 ഓട്ടോ-ചെക്ക് ഓഫാണ്</div>
+    <button class="btn btn-blue" id="watcherBtn" onclick="toggleCallWatcher()" data-i18n="watcherPickFolder">റെക്കോർഡിംഗ് ഫോൾഡർ തിരഞ്ഞെടുക്കുക</button>
 </div>
 
 <div class="card">
-    <strong>📂 പഴയ ഫയലുകളോ ലിങ്കുകളോ പരിശോധിക്കുക</strong>
+    <strong data-i18n="callerIdTitle">📵 Caller ID &amp; Spam നമ്പർ പരിശോധന</strong>
+    <p style="font-size:13px; color:#94a3b8; margin-top:6px;" data-i18n="callerIdDesc">
+        ഒരു കോൾ വരുമ്പോൾ, ആ നമ്പർ മറ്റ് Vasthav AI ഉപയോക്താക്കൾ സ്കാം ആയി റിപ്പോർട്ട് ചെയ്തിട്ടുണ്ടോ എന്ന് തത്സമയം സ്ക്രീനിൽ കാണിക്കും.
+    </p>
+    <div id="callerIdStatus" style="text-align:center; font-weight:bold; margin-top:8px;" data-i18n="callerIdOff">🔴 Caller ID ഓഫാണ്</div>
+    <button class="btn btn-blue" id="callerIdBtn" onclick="toggleCallerId()" data-i18n="callerIdEnable">Caller ID ഓൺ ആക്കുക</button>
+
+    <div style="margin-top:14px;">
+        <input type="tel" id="reportNumberInput" data-i18n-placeholder="reportNumberPlaceholder" placeholder="സംശയാസ്പദമായ നമ്പർ ഇവിടെ ഇടുക">
+        <button class="btn btn-small" style="background:#dc2626;color:white;" onclick="reportNumber(true)" data-i18n="reportScam">🚨 സ്കാം ആയി റിപ്പോർട്ട് ചെയ്യുക</button>
+        <button class="btn btn-small" style="background:#16a34a;color:white;" onclick="reportNumber(false)" data-i18n="reportSafe">✅ സുരക്ഷിതമായി റിപ്പോർട്ട് ചെയ്യുക</button>
+    </div>
+</div>
+
+<div class="card">
+    <strong data-i18n="familyTitle">👨‍👩‍👧 Family Protection — ഓട്ടോ അലേർട്ട്</strong>
+    <p style="font-size:13px; color:#94a3b8; margin-top:6px;" data-i18n="familyDesc">
+        ഇവിടെ ചേർക്കുന്ന കുടുംബാംഗങ്ങളുടെ നമ്പറുകളിലേക്ക്, ഒരു വ്യാജ കോൾ/സ്കാം കണ്ടെത്തിയാലുടൻ ആപ്പ് സ്വയമേവ ഒരു SMS മുന്നറിയിപ്പ് അയക്കും.
+    </p>
+    <div id="familyList"></div>
+    <input type="tel" id="familyNumberInput" data-i18n-placeholder="familyNumberPlaceholder" placeholder="കുടുംബാംഗത്തിന്റെ ഫോൺ നമ്പർ">
+    <button class="btn btn-blue" onclick="addFamilyNumber()" data-i18n="familyAddBtn">➕ ചേർക്കുക</button>
+</div>
+
+<div class="card">
+    <strong data-i18n="fileCheckTitle">📂 പഴയ ഫയലുകളോ ലിങ്കുകളോ പരിശോധിക്കുക</strong>
     <input type="file" id="fileInput" accept="audio/*,video/*">
-    <input type="text" id="linkInput" placeholder="വീഡിയോ ലിങ്ക് ഇവിടെ പേസ്റ്റ് ചെയ്യുക...">
-    <button class="btn btn-blue" onclick="checkFile()">പരിശോധിക്കുക</button>
+    <input type="text" id="linkInput" data-i18n-placeholder="linkPlaceholder" placeholder="വീഡിയോ ലിങ്ക് ഇവിടെ പേസ്റ്റ് ചെയ്യുക...">
+    <button class="btn btn-blue" onclick="checkFile()" data-i18n="fileCheckBtn">പരിശോധിക്കുക</button>
     <div id="result"></div>
 </div>
 
 <div class="card" id="proCard">
-    <strong>👑 Pro പ്ലാൻ (₹99 / മാസം)</strong>
-    <p style="font-size:13px; color:#94a3b8;">24x7 ലൈവ് കോൾ & വീഡിയോ സുരക്ഷയ്ക്കും പരിധിയില്ലാത്ത പരിശോധനയ്ക്കും.</p>
-    <button class="btn btn-gold" onclick="buyPro('pro')">₹99 നൽകി Pro ആക്കുക</button>
+    <strong data-i18n="proTitle">👑 Pro പ്ലാൻ (₹99 / മാസം)</strong>
+    <p style="font-size:13px; color:#94a3b8;" data-i18n="proDesc">24x7 ലൈവ് കോൾ & വീഡിയോ സുരക്ഷയ്ക്കും പരിധിയില്ലാത്ത പരിശോധനയ്ക്കും.</p>
+    <button class="btn btn-gold" onclick="buyPro('pro')" data-i18n="proBtn">₹99 നൽകി Pro ആക്കുക</button>
 </div>
 
 <script>
     const SERVER_URL = "https://sathyam-ai.onrender.com";
     let shieldOn = false;
 
+    // ------------------------------------------------------------------
+    // i18n
+    // ------------------------------------------------------------------
+    const TRANSLATIONS = {
+        ml: {
+            appTitle: "Vasthav AI Shield",
+            shieldOff: "🔴 ലൈവ് ഷീൽഡ് ഓഫാണ്",
+            shieldOnBtn: "ലൈവ് പ്രൊട്ടക്ഷൻ ഓൺ ആക്കുക",
+            callWatcherTitle: "📞 സാധാരണ ഫോൺ കോൾ ഓട്ടോ-ചെക്ക്",
+            callWatcherDesc: "നിങ്ങളുടെ ഫോണിലെ Call Recording ഫീച്ചർ ഓൺ ആക്കിയാൽ, ആ recordings സേവ് ആകുന്ന ഫോൾഡർ ഇവിടെ തിരഞ്ഞെടുക്കുക. അതിന് ശേഷം ഓരോ കോൾ കഴിയുമ്പോഴും ആപ്പ് സ്വയം പരിശോധിച്ച് notification ആയി മുന്നറിയിപ്പ് നൽകും — ലൈവ് കോളിനിടയിൽ അല്ല, കോൾ കഴിഞ്ഞ ഉടൻ, automatic ആയി.",
+            watcherOff: "🔴 ഓട്ടോ-ചെക്ക് ഓഫാണ്",
+            watcherOn: "🟢 പുതിയ കോൾ റെക്കോർഡിംഗ് സ്വയം പരിശോധിക്കും",
+            watcherPickFolder: "റെക്കോർഡിംഗ് ഫോൾഡർ തിരഞ്ഞെടുക്കുക",
+            watcherStop: "ഓട്ടോ-ചെക്ക് ഓൺ ആണ് (നിർത്തുക)",
+            callerIdTitle: "📵 Caller ID & Spam നമ്പർ പരിശോധന",
+            callerIdDesc: "ഒരു കോൾ വരുമ്പോൾ, ആ നമ്പർ മറ്റ് Vasthav AI ഉപയോക്താക്കൾ സ്കാം ആയി റിപ്പോർട്ട് ചെയ്തിട്ടുണ്ടോ എന്ന് തത്സമയം സ്ക്രീനിൽ കാണിക്കും.",
+            callerIdOff: "🔴 Caller ID ഓഫാണ്",
+            callerIdOn: "🟢 Caller ID സജീവം",
+            callerIdEnable: "Caller ID ഓൺ ആക്കുക",
+            callerIdDisable: "Caller ID ഓഫ് ആക്കുക",
+            reportNumberPlaceholder: "സംശയാസ്പദമായ നമ്പർ ഇവിടെ ഇടുക",
+            reportScam: "🚨 സ്കാം ആയി റിപ്പോർട്ട് ചെയ്യുക",
+            reportSafe: "✅ സുരക്ഷിതമായി റിപ്പോർട്ട് ചെയ്യുക",
+            reportDone: "റിപ്പോർട്ട് ചെയ്തു, നന്ദി!",
+            familyTitle: "👨‍👩‍👧 Family Protection — ഓട്ടോ അലേർട്ട്",
+            familyDesc: "ഇവിടെ ചേർക്കുന്ന കുടുംബാംഗങ്ങളുടെ നമ്പറുകളിലേക്ക്, ഒരു വ്യാജ കോൾ/സ്കാം കണ്ടെത്തിയാലുടൻ ആപ്പ് സ്വയമേവ ഒരു SMS മുന്നറിയിപ്പ് അയക്കും.",
+            familyNumberPlaceholder: "കുടുംബാംഗത്തിന്റെ ഫോൺ നമ്പർ",
+            familyAddBtn: "➕ ചേർക്കുക",
+            familyRemove: "നീക്കം ചെയ്യുക",
+            fileCheckTitle: "📂 പഴയ ഫയലുകളോ ലിങ്കുകളോ പരിശോധിക്കുക",
+            linkPlaceholder: "വീഡിയോ ലിങ്ക് ഇവിടെ പേസ്റ്റ് ചെയ്യുക...",
+            fileCheckBtn: "പരിശോധിക്കുക",
+            proTitle: "👑 Pro പ്ലാൻ (₹99 / മാസം)",
+            proDesc: "24x7 ലൈവ് കോൾ & വീഡിയോ സുരക്ഷയ്ക്കും പരിധിയില്ലാത്ത പരിശോധനയ്ക്കും.",
+            proBtn: "₹99 നൽകി Pro ആക്കുക",
+            checking: "AI പരിശോധിക്കുന്നു... കാത്തിരിക്കുക",
+            needFileOrLink: "ദയവായി ഒരു ഫയലോ ലിങ്കോ നൽകുക.",
+            serverError: "സെർവറുമായി ബന്ധപ്പെടാൻ സാധിച്ചില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.",
+            fakeLabel: "🚨 വ്യാജ ഉള്ളടക്കം",
+            safeLabel: "✅ സുരക്ഷിതം",
+            scamPhrasesFound: "⚠️ തട്ടിപ്പ് വാചകങ്ങൾ കണ്ടെത്തി:",
+        },
+        en: {
+            appTitle: "Vasthav AI Shield",
+            shieldOff: "🔴 Live Shield is OFF",
+            shieldOnBtn: "Turn on Live Protection",
+            callWatcherTitle: "📞 Automatic check for regular phone calls",
+            callWatcherDesc: "If your phone's own Call Recording feature is on, pick the folder those recordings are saved to here. From then on, every call will be checked automatically as soon as it ends, with a notification — not live during the call, but right after it, automatically.",
+            watcherOff: "🔴 Auto-check is OFF",
+            watcherOn: "🟢 New call recordings will be checked automatically",
+            watcherPickFolder: "Choose recording folder",
+            watcherStop: "Auto-check is ON (tap to stop)",
+            callerIdTitle: "📵 Caller ID & Spam number check",
+            callerIdDesc: "When a call comes in, Vasthav AI shows instantly whether other users have reported that number as a scam.",
+            callerIdOff: "🔴 Caller ID is OFF",
+            callerIdOn: "🟢 Caller ID is active",
+            callerIdEnable: "Turn on Caller ID",
+            callerIdDisable: "Turn off Caller ID",
+            reportNumberPlaceholder: "Enter a suspicious number here",
+            reportScam: "🚨 Report as scam",
+            reportSafe: "✅ Report as safe",
+            reportDone: "Reported, thank you!",
+            familyTitle: "👨‍👩‍👧 Family Protection — auto alert",
+            familyDesc: "The moment a fake call/scam is detected, the app automatically sends an SMS alert to the family numbers you add here.",
+            familyNumberPlaceholder: "Family member's phone number",
+            familyAddBtn: "➕ Add",
+            familyRemove: "Remove",
+            fileCheckTitle: "📂 Check an old file or link",
+            linkPlaceholder: "Paste a video link here...",
+            fileCheckBtn: "Check",
+            proTitle: "👑 Pro plan (₹99 / month)",
+            proDesc: "24x7 live call & video protection, unlimited checks.",
+            proBtn: "Go Pro for ₹99",
+            checking: "AI is checking... please wait",
+            needFileOrLink: "Please provide a file or a link.",
+            serverError: "Could not reach the server. Check your internet.",
+            fakeLabel: "🚨 Fake content",
+            safeLabel: "✅ Safe",
+            scamPhrasesFound: "⚠️ Scam phrases found:",
+        },
+        hi: {
+            appTitle: "Vasthav AI Shield",
+            shieldOff: "🔴 लाइव शील्ड बंद है",
+            shieldOnBtn: "लाइव प्रोटेक्शन चालू करें",
+            callWatcherTitle: "📞 सामान्य फोन कॉल ऑटो-चेक",
+            callWatcherDesc: "अगर आपके फोन की Call Recording सुविधा चालू है, तो वह रिकॉर्डिंग जिस फोल्डर में सेव होती है उसे यहाँ चुनें। इसके बाद हर कॉल खत्म होते ही ऐप खुद जाँच करेगा और नोटिफिकेशन देगा — लाइव कॉल के दौरान नहीं, बल्कि कॉल खत्म होते ही, अपने आप।",
+            watcherOff: "🔴 ऑटो-चेक बंद है",
+            watcherOn: "🟢 नई कॉल रिकॉर्डिंग अपने आप जाँची जाएगी",
+            watcherPickFolder: "रिकॉर्डिंग फोल्डर चुनें",
+            watcherStop: "ऑटो-चेक चालू है (रोकने के लिए टैप करें)",
+            callerIdTitle: "📵 कॉलर आईडी और स्पैम नंबर जाँच",
+            callerIdDesc: "कॉल आने पर, यह तुरंत दिखाएगा कि उस नंबर को अन्य Vasthav AI उपयोगकर्ताओं ने स्कैम के रूप में रिपोर्ट किया है या नहीं।",
+            callerIdOff: "🔴 कॉलर आईडी बंद है",
+            callerIdOn: "🟢 कॉलर आईडी सक्रिय है",
+            callerIdEnable: "कॉलर आईडी चालू करें",
+            callerIdDisable: "कॉलर आईडी बंद करें",
+            reportNumberPlaceholder: "संदिग्ध नंबर यहाँ डालें",
+            reportScam: "🚨 स्कैम के रूप में रिपोर्ट करें",
+            reportSafe: "✅ सुरक्षित के रूप में रिपोर्ट करें",
+            reportDone: "रिपोर्ट कर दिया गया, धन्यवाद!",
+            familyTitle: "👨‍👩‍👧 Family Protection — ऑटो अलर्ट",
+            familyDesc: "यहाँ जोड़े गए परिवार के नंबरों को, एक फर्जी कॉल/स्कैम मिलते ही ऐप अपने आप SMS अलर्ट भेजेगा।",
+            familyNumberPlaceholder: "परिवार के सदस्य का फोन नंबर",
+            familyAddBtn: "➕ जोड़ें",
+            familyRemove: "हटाएं",
+            fileCheckTitle: "📂 पुरानी फाइल या लिंक जाँचें",
+            linkPlaceholder: "वीडियो लिंक यहाँ पेस्ट करें...",
+            fileCheckBtn: "जाँचें",
+            proTitle: "👑 Pro प्लान (₹99 / माह)",
+            proDesc: "24x7 लाइव कॉल और वीडियो सुरक्षा, असीमित जाँच।",
+            proBtn: "₹99 देकर Pro बनें",
+            checking: "AI जाँच रहा है... प्रतीक्षा करें",
+            needFileOrLink: "कृपया एक फाइल या लिंक दें।",
+            serverError: "सर्वर से संपर्क नहीं हो सका। इंटरनेट जाँचें।",
+            fakeLabel: "🚨 नकली सामग्री",
+            safeLabel: "✅ सुरक्षित",
+            scamPhrasesFound: "⚠️ स्कैम वाक्य मिले:",
+        },
+        ta: {
+            appTitle: "Vasthav AI Shield",
+            shieldOff: "🔴 லைவ் ஷீல்டு ஆஃப் ஆக உள்ளது",
+            shieldOnBtn: "லைவ் பாதுகாப்பை ஆன் செய்யவும்",
+            callWatcherTitle: "📞 சாதாரண போன் கால் ஆட்டோ-செக்",
+            callWatcherDesc: "உங்கள் போனின் Call Recording அம்சம் ஆன் செய்யப்பட்டிருந்தால், அந்த recordings சேமிக்கப்படும் கோப்புறையை இங்கே தேர்ந்தெடுக்கவும். அதன் பிறகு ஒவ்வொரு அழைப்பும் முடிந்தவுடன் ஆப் தானாகவே சரிபார்த்து அறிவிப்பு தரும் — அழைப்பின் போது அல்ல, அழைப்பு முடிந்தவுடன், தானாகவே.",
+            watcherOff: "🔴 ஆட்டோ-செக் ஆஃப் ஆக உள்ளது",
+            watcherOn: "🟢 புதிய கால் ரெக்கார்டிங் தானாகவே சரிபார்க்கப்படும்",
+            watcherPickFolder: "ரெக்கார்டிங் கோப்புறையைத் தேர்ந்தெடுக்கவும்",
+            watcherStop: "ஆட்டோ-செக் ஆன் (நிறுத்த தட்டவும்)",
+            callerIdTitle: "📵 Caller ID & ஸ்பேம் நம்பர் சோதனை",
+            callerIdDesc: "அழைப்பு வரும்போது, அந்த நம்பரை மற்ற Vasthav AI பயனர்கள் ஸ்கேம் என்று புகாரளித்துள்ளனரா என உடனடியாகக் காட்டும்.",
+            callerIdOff: "🔴 Caller ID ஆஃப் ஆக உள்ளது",
+            callerIdOn: "🟢 Caller ID செயலில் உள்ளது",
+            callerIdEnable: "Caller ID ஆன் செய்யவும்",
+            callerIdDisable: "Caller ID ஆஃப் செய்யவும்",
+            reportNumberPlaceholder: "சந்தேகத்திற்குரிய நம்பரை இங்கே இடவும்",
+            reportScam: "🚨 ஸ்கேம் என்று புகாரளிக்கவும்",
+            reportSafe: "✅ பாதுகாப்பானது என்று புகாரளிக்கவும்",
+            reportDone: "புகாரளிக்கப்பட்டது, நன்றி!",
+            familyTitle: "👨‍👩‍👧 Family Protection — ஆட்டோ அலர்ட்",
+            familyDesc: "இங்கே சேர்க்கப்படும் குடும்ப உறுப்பினர்களின் நம்பர்களுக்கு, போலி அழைப்பு/ஸ்கேம் கண்டறியப்பட்டவுடன் ஆப் தானாகவே SMS அலர்ட் அனுப்பும்.",
+            familyNumberPlaceholder: "குடும்ப உறுப்பினரின் தொலைபேசி எண்",
+            familyAddBtn: "➕ சேர்க்கவும்",
+            familyRemove: "அகற்று",
+            fileCheckTitle: "📂 பழைய கோப்பு அல்லது இணைப்பைச் சரிபார்க்கவும்",
+            linkPlaceholder: "வீடியோ இணைப்பை இங்கே ஒட்டவும்...",
+            fileCheckBtn: "சரிபார்க்கவும்",
+            proTitle: "👑 Pro திட்டம் (₹99 / மாதம்)",
+            proDesc: "24x7 லைவ் கால் & வீடியோ பாதுகாப்பு, வரம்பற்ற சரிபார்ப்பு.",
+            proBtn: "₹99 கொடுத்து Pro ஆகுங்கள்",
+            checking: "AI சரிபார்க்கிறது... காத்திருக்கவும்",
+            needFileOrLink: "தயவுசெய்து ஒரு கோப்பு அல்லது இணைப்பை அளிக்கவும்.",
+            serverError: "சர்வருடன் தொடர்பு கொள்ள முடியவில்லை. இணையத்தைச் சரிபார்க்கவும்.",
+            fakeLabel: "🚨 போலி உள்ளடக்கம்",
+            safeLabel: "✅ பாதுகாப்பானது",
+            scamPhrasesFound: "⚠️ ஸ்கேம் வாக்கியங்கள் கண்டறியப்பட்டன:",
+        },
+        te: {
+            appTitle: "Vasthav AI Shield",
+            shieldOff: "🔴 లైవ్ షీల్డ్ ఆఫ్ లో ఉంది",
+            shieldOnBtn: "లైవ్ ప్రొటెక్షన్ ఆన్ చేయండి",
+            callWatcherTitle: "📞 సాధారణ ఫోన్ కాల్ ఆటో-చెక్",
+            callWatcherDesc: "మీ ఫోన్‌లోని Call Recording ఫీచర్ ఆన్‌లో ఉంటే, ఆ రికార్డింగ్‌లు సేవ్ అయ్యే ఫోల్డర్‌ను ఇక్కడ ఎంచుకోండి. ఆ తర్వాత ప్రతి కాల్ ముగిసిన వెంటనే యాప్ స్వయంగా తనిఖీ చేసి నోటిఫికేషన్‌గా హెచ్చరిస్తుంది — లైవ్ కాల్ మధ్యలో కాదు, కాల్ ముగిసిన వెంటనే, ఆటోమేటిక్‌గా.",
+            watcherOff: "🔴 ఆటో-చెక్ ఆఫ్‌లో ఉంది",
+            watcherOn: "🟢 కొత్త కాల్ రికార్డింగ్ స్వయంగా తనిఖీ చేయబడుతుంది",
+            watcherPickFolder: "రికార్డింగ్ ఫోల్డర్‌ను ఎంచుకోండి",
+            watcherStop: "ఆటో-చెక్ ఆన్‌లో ఉంది (ఆపడానికి నొక్కండి)",
+            callerIdTitle: "📵 Caller ID & స్పామ్ నంబర్ తనిఖీ",
+            callerIdDesc: "కాల్ వచ్చినప్పుడు, ఆ నంబర్‌ను ఇతర Vasthav AI వినియోగదారులు స్కామ్‌గా రిపోర్ట్ చేశారా అని వెంటనే చూపిస్తుంది.",
+            callerIdOff: "🔴 Caller ID ఆఫ్‌లో ఉంది",
+            callerIdOn: "🟢 Caller ID సక్రియంగా ఉంది",
+            callerIdEnable: "Caller ID ఆన్ చేయండి",
+            callerIdDisable: "Caller ID ఆఫ్ చేయండి",
+            reportNumberPlaceholder: "అనుమానాస్పద నంబర్‌ను ఇక్కడ పెట్టండి",
+            reportScam: "🚨 స్కామ్‌గా రిపోర్ట్ చేయండి",
+            reportSafe: "✅ సురక్షితంగా రిపోర్ట్ చేయండి",
+            reportDone: "రిపోర్ట్ చేయబడింది, ధన్యవాదాలు!",
+            familyTitle: "👨‍👩‍👧 Family Protection — ఆటో అలర్ట్",
+            familyDesc: "ఇక్కడ చేర్చిన కుటుంబ సభ్యుల నంబర్లకు, నకిలీ కాల్/స్కామ్ కనుగొనబడిన వెంటనే యాప్ స్వయంగా SMS అలర్ట్ పంపుతుంది.",
+            familyNumberPlaceholder: "కుటుంబ సభ్యుని ఫోన్ నంబర్",
+            familyAddBtn: "➕ చేర్చండి",
+            familyRemove: "తీసివేయండి",
+            fileCheckTitle: "📂 పాత ఫైల్ లేదా లింక్‌ను తనిఖీ చేయండి",
+            linkPlaceholder: "వీడియో లింక్‌ను ఇక్కడ పేస్ట్ చేయండి...",
+            fileCheckBtn: "తనిఖీ చేయండి",
+            proTitle: "👑 Pro ప్లాన్ (₹99 / నెల)",
+            proDesc: "24x7 లైవ్ కాల్ & వీడియో భద్రత, అపరిమిత తనిఖీ.",
+            proBtn: "₹99 ఇచ్చి Pro అవ్వండి",
+            checking: "AI తనిఖీ చేస్తోంది... వేచి ఉండండి",
+            needFileOrLink: "దయచేసి ఒక ఫైల్ లేదా లింక్ ఇవ్వండి.",
+            serverError: "సర్వర్‌ను సంప్రదించలేకపోయాము. ఇంటర్నెట్‌ను తనిఖీ చేయండి.",
+            fakeLabel: "🚨 నకిలీ కంటెంట్",
+            safeLabel: "✅ సురక్షితం",
+            scamPhrasesFound: "⚠️ స్కామ్ వాక్యాలు కనుగొనబడ్డాయి:",
+        },
+        kn: {
+            appTitle: "Vasthav AI Shield",
+            shieldOff: "🔴 ಲೈವ್ ಶೀಲ್ಡ್ ಆಫ್ ಆಗಿದೆ",
+            shieldOnBtn: "ಲೈವ್ ಪ್ರೊಟೆಕ್ಷನ್ ಆನ್ ಮಾಡಿ",
+            callWatcherTitle: "📞 ಸಾಮಾನ್ಯ ಫೋನ್ ಕರೆ ಆಟೋ-ಚೆಕ್",
+            callWatcherDesc: "ನಿಮ್ಮ ಫೋನ್‌ನ Call Recording ವೈಶಿಷ್ಟ್ಯ ಆನ್ ಆಗಿದ್ದರೆ, ಆ ರೆಕಾರ್ಡಿಂಗ್‌ಗಳು ಉಳಿಸಲಾಗುವ ಫೋಲ್ಡರ್ ಅನ್ನು ಇಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿ. ನಂತರ ಪ್ರತಿ ಕರೆ ಮುಗಿದ ತಕ್ಷಣ ಆಪ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪರಿಶೀಲಿಸಿ ಅಧಿಸೂಚನೆಯಾಗಿ ಎಚ್ಚರಿಕೆ ನೀಡುತ್ತದೆ — ಲೈವ್ ಕರೆಯ ಸಮಯದಲ್ಲಿ ಅಲ್ಲ, ಕರೆ ಮುಗಿದ ತಕ್ಷಣ, ಸ್ವಯಂಚಾಲಿತವಾಗಿ.",
+            watcherOff: "🔴 ಆಟೋ-ಚೆಕ್ ಆಫ್ ಆಗಿದೆ",
+            watcherOn: "🟢 ಹೊಸ ಕರೆ ರೆಕಾರ್ಡಿಂಗ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ",
+            watcherPickFolder: "ರೆಕಾರ್ಡಿಂಗ್ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ",
+            watcherStop: "ಆಟೋ-ಚೆಕ್ ಆನ್ ಆಗಿದೆ (ನಿಲ್ಲಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ)",
+            callerIdTitle: "📵 Caller ID & ಸ್ಪ್ಯಾಮ್ ನಂಬರ್ ಪರಿಶೀಲನೆ",
+            callerIdDesc: "ಕರೆ ಬಂದಾಗ, ಆ ನಂಬರ್ ಅನ್ನು ಇತರ Vasthav AI ಬಳಕೆದಾರರು ಸ್ಪ್ಯಾಮ್ ಎಂದು ವರದಿ ಮಾಡಿದ್ದಾರೆಯೇ ಎಂದು ತಕ್ಷಣ ತೋರಿಸುತ್ತದೆ.",
+            callerIdOff: "🔴 Caller ID ಆಫ್ ಆಗಿದೆ",
+            callerIdOn: "🟢 Caller ID ಸಕ್ರಿಯವಾಗಿದೆ",
+            callerIdEnable: "Caller ID ಆನ್ ಮಾಡಿ",
+            callerIdDisable: "Caller ID ಆಫ್ ಮಾಡಿ",
+            reportNumberPlaceholder: "ಸಂಶಯಾಸ್ಪದ ನಂಬರ್ ಅನ್ನು ಇಲ್ಲಿ ಹಾಕಿ",
+            reportScam: "🚨 ಸ್ಪ್ಯಾಮ್ ಎಂದು ವರದಿ ಮಾಡಿ",
+            reportSafe: "✅ ಸುರಕ್ಷಿತ ಎಂದು ವರದಿ ಮಾಡಿ",
+            reportDone: "ವರದಿ ಮಾಡಲಾಗಿದೆ, ಧನ್ಯವಾದಗಳು!",
+            familyTitle: "👨‍👩‍👧 Family Protection — ಆಟೋ ಅಲರ್ಟ್",
+            familyDesc: "ಇಲ್ಲಿ ಸೇರಿಸಲಾದ ಕುಟುಂಬ ಸದಸ್ಯರ ನಂಬರ್‌ಗಳಿಗೆ, ನಕಲಿ ಕರೆ/ಸ್ಪ್ಯಾಮ್ ಪತ್ತೆಯಾದ ತಕ್ಷಣ ಆಪ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ SMS ಅಲರ್ಟ್ ಕಳುಹಿಸುತ್ತದೆ.",
+            familyNumberPlaceholder: "ಕುಟುಂಬ ಸದಸ್ಯರ ಫೋನ್ ನಂಬರ್",
+            familyAddBtn: "➕ ಸೇರಿಸಿ",
+            familyRemove: "ತೆಗೆದುಹಾಕಿ",
+            fileCheckTitle: "📂 ಹಳೆಯ ಫೈಲ್ ಅಥವಾ ಲಿಂಕ್ ಪರಿಶೀಲಿಸಿ",
+            linkPlaceholder: "ವೀಡಿಯೋ ಲಿಂಕ್ ಅನ್ನು ಇಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ...",
+            fileCheckBtn: "ಪರಿಶೀಲಿಸಿ",
+            proTitle: "👑 Pro ಯೋಜನೆ (₹99 / ತಿಂಗಳು)",
+            proDesc: "24x7 ಲೈವ್ ಕರೆ & ವೀಡಿಯೋ ಭದ್ರತೆ, ಅಪರಿಮಿತ ಪರಿಶೀಲನೆ.",
+            proBtn: "₹99 ನೀಡಿ Pro ಆಗಿ",
+            checking: "AI ಪರಿಶೀಲಿಸುತ್ತಿದೆ... ಕಾಯಿರಿ",
+            needFileOrLink: "ದಯವಿಟ್ಟು ಒಂದು ಫೈಲ್ ಅಥವಾ ಲಿಂಕ್ ನೀಡಿ.",
+            serverError: "ಸರ್ವರ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.",
+            fakeLabel: "🚨 ನಕಲಿ ವಿಷಯ",
+            safeLabel: "✅ ಸುರಕ್ಷಿತ",
+            scamPhrasesFound: "⚠️ ಸ್ಪ್ಯಾಮ್ ವಾಕ್ಯಗಳು ಕಂಡುಬಂದಿವೆ:",
+        },
+    };
+
+    let currentLang = localStorage.getItem("vasthav_lang") || "ml";
+
+    function t(key) {
+        return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.ml[key] || key;
+    }
+
+    function applyTranslations() {
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+            el.textContent = t(el.getAttribute("data-i18n"));
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+            el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
+        });
+        document.getElementById("langSelect").value = currentLang;
+        // Re-render dynamic status texts that depend on bridge state.
+        refreshWatcherStatus();
+        refreshCallerIdStatus();
+        renderFamilyList();
+    }
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem("vasthav_lang", lang);
+        applyTranslations();
+    }
+
+    // ------------------------------------------------------------------
+    // Live Shield (WhatsApp / video call protection)
+    // ------------------------------------------------------------------
+    function toggleShield() {
+        shieldOn = !shieldOn;
+        const btn = document.getElementById('shieldBtn');
+        const txt = document.getElementById('statusText');
+        if (shieldOn) {
+            btn.className = "btn btn-green";
+            btn.textContent = t("shieldOnBtn") + " ✓";
+            txt.textContent = "🟢";
+            if (window.AndroidBridge) AndroidBridge.startLiveProtection();
+        } else {
+            btn.className = "btn btn-blue";
+            btn.textContent = t("shieldOnBtn");
+            txt.textContent = t("shieldOff");
+            if (window.AndroidBridge) AndroidBridge.stopLiveProtection();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Regular SIM-call auto-check (call-recording folder watcher)
+    // ------------------------------------------------------------------
     function refreshWatcherStatus() {
         const active = window.AndroidBridge && AndroidBridge.isCallWatcherActive();
         const btn = document.getElementById('watcherBtn');
         const txt = document.getElementById('watcherStatus');
         if (active) {
             btn.className = "btn btn-green";
-            btn.innerText = "ഓട്ടോ-ചെക്ക് ഓൺ ആണ് (നിർത്തുക)";
-            txt.innerText = "🟢 പുതിയ കോൾ റെക്കോർഡിംഗ് സ്വയം പരിശോധിക്കും";
+            btn.textContent = t("watcherStop");
+            txt.textContent = t("watcherOn");
         } else {
             btn.className = "btn btn-blue";
-            btn.innerText = "റെക്കോർഡിംഗ് ഫോൾഡർ തിരഞ്ഞെടുക്കുക";
-            txt.innerText = "🔴 ഓട്ടോ-ചെക്ക് ഓഫാണ്";
+            btn.textContent = t("watcherPickFolder");
+            txt.textContent = t("watcherOff");
         }
     }
 
@@ -79,40 +406,98 @@
         }
     }
 
-    // Called from MainActivity once the user has picked the folder and the
-    // watcher service has actually started.
     function onCallWatcherStarted() {
         refreshWatcherStatus();
     }
 
-    window.addEventListener('DOMContentLoaded', refreshWatcherStatus);
-
-    function toggleShield() {
-        shieldOn = !shieldOn;
-        const btn = document.getElementById('shieldBtn');
-        const txt = document.getElementById('statusText');
-        if (shieldOn) {
+    // ------------------------------------------------------------------
+    // Caller ID (incoming-call spam-number check)
+    // ------------------------------------------------------------------
+    function refreshCallerIdStatus() {
+        const active = window.AndroidBridge && AndroidBridge.isCallerIdActive && AndroidBridge.isCallerIdActive();
+        const btn = document.getElementById('callerIdBtn');
+        const txt = document.getElementById('callerIdStatus');
+        if (active) {
             btn.className = "btn btn-green";
-            btn.innerText = "ലൈവ് ഷീൽഡ് ഓൺ ആണ് (ഓഫ് ആക്കുക)";
-            txt.innerText = "🟢 ബാക്ക്ഗ്രൗണ്ട് സുരക്ഷ സജീവം";
-            if (window.AndroidBridge) AndroidBridge.startLiveProtection();
+            btn.textContent = t("callerIdDisable");
+            txt.textContent = t("callerIdOn");
         } else {
             btn.className = "btn btn-blue";
-            btn.innerText = "ലൈവ് പ്രൊട്ടക്ഷൻ ഓൺ ആക്കുക";
-            txt.innerText = "🔴 ലൈവ് ഷീൽഡ് ഓഫാണ്";
-            if (window.AndroidBridge) AndroidBridge.stopLiveProtection();
+            btn.textContent = t("callerIdEnable");
+            txt.textContent = t("callerIdOff");
         }
     }
 
+    function toggleCallerId() {
+        if (!window.AndroidBridge || !AndroidBridge.isCallerIdActive) return;
+        if (AndroidBridge.isCallerIdActive()) {
+            AndroidBridge.stopCallerId();
+        } else {
+            AndroidBridge.startCallerId();
+        }
+        refreshCallerIdStatus();
+    }
+
+    async function reportNumber(isScam) {
+        const input = document.getElementById('reportNumberInput');
+        const number = input.value.trim();
+        if (!number) return;
+        try {
+            const formData = new FormData();
+            formData.append("phone_number", number);
+            formData.append("is_scam", isScam ? "true" : "false");
+            await fetch(`${SERVER_URL}/callerid/report`, { method: "POST", body: formData });
+            alert(t("reportDone"));
+            input.value = "";
+        } catch (e) {
+            alert(t("serverError"));
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Family Protection (local phone numbers -> auto SMS alert from the app)
+    // ------------------------------------------------------------------
+    function renderFamilyList() {
+        const container = document.getElementById('familyList');
+        if (!container) return;
+        container.innerHTML = "";
+        if (!window.AndroidBridge || !AndroidBridge.getFamilyNumbers) return;
+        const numbersJson = AndroidBridge.getFamilyNumbers();
+        let numbers = [];
+        try { numbers = JSON.parse(numbersJson || "[]"); } catch (e) { numbers = []; }
+        numbers.forEach((num) => {
+            const row = document.createElement('div');
+            row.className = "family-row";
+            row.innerHTML = `<span>📱 ${num}</span><button class="remove-btn">${t("familyRemove")}</button>`;
+            row.querySelector('button').onclick = () => {
+                AndroidBridge.removeFamilyNumber(num);
+                renderFamilyList();
+            };
+            container.appendChild(row);
+        });
+    }
+
+    function addFamilyNumber() {
+        const input = document.getElementById('familyNumberInput');
+        const number = input.value.trim();
+        if (!number || !window.AndroidBridge) return;
+        AndroidBridge.addFamilyNumber(number);
+        input.value = "";
+        renderFamilyList();
+    }
+
+    // ------------------------------------------------------------------
+    // Manual file/link check
+    // ------------------------------------------------------------------
     async function checkFile() {
         const file = document.getElementById('fileInput').files[0];
         const link = document.getElementById('linkInput').value.trim();
         const resBox = document.getElementById('result');
-        if (!file && !link) return alert("ദയവായി ഒരു ഫയലോ ലിങ്കോ നൽകുക.");
+        if (!file && !link) return alert(t("needFileOrLink"));
 
         resBox.style.display = "block";
         resBox.style.background = "#334155";
-        resBox.innerText = "AI പരിശോധിക്കുന്നു... കാത്തിരിക്കുക";
+        resBox.textContent = t("checking");
 
         const formData = new FormData();
         if (file) formData.append("file", file);
@@ -121,17 +506,21 @@
         try {
             const response = await fetch(`${SERVER_URL}/analyze/file`, { method: "POST", body: formData });
             const data = await response.json();
+            let scamLine = "";
+            if (data.scam_phrases_found && data.scam_phrases_found.length) {
+                scamLine = `<br><strong>${t("scamPhrasesFound")}</strong> ${data.scam_phrases_found.join(", ")}`;
+            }
             if (data.is_deepfake) {
                 resBox.style.background = "rgba(239,68,68,0.2)";
                 resBox.style.border = "1px solid #ef4444";
-                resBox.innerHTML = `<strong>🚨 വ്യാജ ഉള്ളടക്കം (${data.confidence}%)</strong><br>${data.details}`;
+                resBox.innerHTML = `<strong>${t("fakeLabel")} (${data.confidence}%)</strong><br>${data.details || ""}${scamLine}`;
             } else {
                 resBox.style.background = "rgba(34,197,94,0.2)";
                 resBox.style.border = "1px solid #22c55e";
-                resBox.innerHTML = `<strong>✅ സുരക്ഷിതം (${data.confidence}%)</strong><br>${data.details}`;
+                resBox.innerHTML = `<strong>${t("safeLabel")} (${data.confidence}%)</strong><br>${data.details || ""}${scamLine}`;
             }
         } catch (e) {
-            resBox.innerText = "സെർവറുമായി ബന്ധപ്പെടാൻ സാധിച്ചില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.";
+            resBox.textContent = t("serverError");
         }
     }
 
@@ -149,10 +538,12 @@
             order_id: order.order_id,
             handler: function () {
                 localStorage.setItem("vasthav_pro_active", "true");
-                alert("✅ പേയ്‌മെന്റ് വിജയിച്ചു! Pro പ്ലാൻ സജീവമായി.");
+                alert("✅ " + t("proBtn"));
             }
         }).open();
     }
+
+    window.addEventListener('DOMContentLoaded', applyTranslations);
 </script>
 </body>
 </html>

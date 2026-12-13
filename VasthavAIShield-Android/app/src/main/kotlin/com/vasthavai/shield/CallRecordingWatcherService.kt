@@ -133,23 +133,38 @@ class CallRecordingWatcherService : Service() {
                 val json = JSONObject(res.body?.string() ?: "{}")
                 val isFake = json.optBoolean("is_deepfake", false)
                 val confidence = json.optDouble("confidence", 50.0)
-                showResultNotification(name, isFake, confidence)
+                val scamWarning = json.optString("scam_warning", "")
+                showResultNotification(name, isFake, confidence, scamWarning)
+                if (isFake) {
+                    FamilyProtectionHelper.alertFamilyIfNeeded(
+                        applicationContext,
+                        "ഫോൺ കോൾ ഓട്ടോ-ചെക്ക്"
+                    )
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
-    private fun showResultNotification(fileName: String, isFake: Boolean, confidence: Double) {
+    private fun showResultNotification(
+        fileName: String,
+        isFake: Boolean,
+        confidence: Double,
+        scamWarning: String = ""
+    ) {
         val title = if (isFake) {
             "🚨 മുന്നറിയിപ്പ്: ഈ കോൾ സംശയാസ്പദം"
         } else {
             "🟢 ഈ കോൾ സുരക്ഷിതമാണ്"
         }
-        val text = if (isFake) {
+        var text = if (isFake) {
             "AI വ്യാജ ശബ്ദത്തിന്റെ ലക്ഷണങ്ങൾ കണ്ടെത്തി ($confidence%). ശ്രദ്ധിക്കുക — പണം/OTP ആവശ്യപ്പെട്ടാൽ വിശ്വസിക്കരുത്."
         } else {
             "AI ക്ലോൺ ലക്ഷണങ്ങളൊന്നും കണ്ടെത്തിയില്ല ($confidence%)."
+        }
+        if (scamWarning.isNotBlank()) {
+            text += "\n$scamWarning"
         }
 
         val notification = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)

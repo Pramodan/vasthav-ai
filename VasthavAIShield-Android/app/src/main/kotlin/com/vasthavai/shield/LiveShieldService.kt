@@ -223,6 +223,8 @@ class LiveShieldService : Service() {
     // ------------------------------------------------------------------
     // Shared badge update
     // ------------------------------------------------------------------
+    private var lastFamilyAlertAtMs = 0L
+
     private fun updateBadgeFromResult(json: JSONObject, prefix: String) {
         val isFake = json.optString("status") == "fake"
         val conf = json.optDouble("confidence", 85.0)
@@ -230,6 +232,14 @@ class LiveShieldService : Service() {
             if (isFake) {
                 floatingBadge.text = "🚨 മുന്നറിയിപ്പ്: $prefix AI വ്യാജം ($conf%)"
                 floatingBadge.setBackgroundColor(Color.parseColor("#DC2626"))
+                // Debounce: a live stream sends many chunks/frames, so only
+                // alert family once every 2 minutes per fake detection, not
+                // on every single chunk.
+                val now = System.currentTimeMillis()
+                if (now - lastFamilyAlertAtMs > 2 * 60 * 1000) {
+                    lastFamilyAlertAtMs = now
+                    FamilyProtectionHelper.alertFamilyIfNeeded(applicationContext, "$prefix ലൈവ് കോൾ")
+                }
             } else {
                 floatingBadge.text = "🟢 സുരക്ഷിതം: $prefix യഥാർത്ഥമാണ് ($conf%)"
                 floatingBadge.setBackgroundColor(Color.parseColor("#16A34A"))
