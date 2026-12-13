@@ -27,6 +27,17 @@
 </div>
 
 <div class="card">
+    <strong>📞 സാധാരണ ഫോൺ കോൾ ഓട്ടോ-ചെക്ക്</strong>
+    <p style="font-size:13px; color:#94a3b8; margin-top:6px;">
+        നിങ്ങളുടെ ഫോണിലെ Call Recording ഫീച്ചർ ഓൺ ആക്കിയാൽ, ആ recordings സേവ് ആകുന്ന ഫോൾഡർ ഇവിടെ തിരഞ്ഞെടുക്കുക.
+        അതിന് ശേഷം ഓരോ കോൾ കഴിയുമ്പോഴും ആപ്പ് സ്വയം പരിശോധിച്ച് notification ആയി മുന്നറിയിപ്പ് നൽകും —
+        ലൈവ് കോളിനിടയിൽ അല്ല, കോൾ കഴിഞ്ഞ ഉടൻ, automatic ആയി.
+    </p>
+    <div id="watcherStatus" style="text-align:center; font-weight:bold; margin-top:8px;">🔴 ഓട്ടോ-ചെക്ക് ഓഫാണ്</div>
+    <button class="btn btn-blue" id="watcherBtn" onclick="toggleCallWatcher()">റെക്കോർഡിംഗ് ഫോൾഡർ തിരഞ്ഞെടുക്കുക</button>
+</div>
+
+<div class="card">
     <strong>📂 പഴയ ഫയലുകളോ ലിങ്കുകളോ പരിശോധിക്കുക</strong>
     <input type="file" id="fileInput" accept="audio/*,video/*">
     <input type="text" id="linkInput" placeholder="വീഡിയോ ലിങ്ക് ഇവിടെ പേസ്റ്റ് ചെയ്യുക...">
@@ -43,6 +54,38 @@
 <script>
     const SERVER_URL = "https://sathyam-ai.onrender.com";
     let shieldOn = false;
+
+    function refreshWatcherStatus() {
+        const active = window.AndroidBridge && AndroidBridge.isCallWatcherActive();
+        const btn = document.getElementById('watcherBtn');
+        const txt = document.getElementById('watcherStatus');
+        if (active) {
+            btn.className = "btn btn-green";
+            btn.innerText = "ഓട്ടോ-ചെക്ക് ഓൺ ആണ് (നിർത്തുക)";
+            txt.innerText = "🟢 പുതിയ കോൾ റെക്കോർഡിംഗ് സ്വയം പരിശോധിക്കും";
+        } else {
+            btn.className = "btn btn-blue";
+            btn.innerText = "റെക്കോർഡിംഗ് ഫോൾഡർ തിരഞ്ഞെടുക്കുക";
+            txt.innerText = "🔴 ഓട്ടോ-ചെക്ക് ഓഫാണ്";
+        }
+    }
+
+    function toggleCallWatcher() {
+        if (window.AndroidBridge && AndroidBridge.isCallWatcherActive()) {
+            AndroidBridge.stopCallWatcher();
+            refreshWatcherStatus();
+        } else if (window.AndroidBridge) {
+            AndroidBridge.pickCallRecordingFolder();
+        }
+    }
+
+    // Called from MainActivity once the user has picked the folder and the
+    // watcher service has actually started.
+    function onCallWatcherStarted() {
+        refreshWatcherStatus();
+    }
+
+    window.addEventListener('DOMContentLoaded', refreshWatcherStatus);
 
     function toggleShield() {
         shieldOn = !shieldOn;
