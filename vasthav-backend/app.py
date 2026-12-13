@@ -1,5 +1,5 @@
 """
-Sathyam AI Master Engine
+Vasthav AI Master Engine
 ========================
 FastAPI backend serving:
   - /analyze/live-chunk     -> real-time audio chunk analysis (Live Shield)
@@ -32,9 +32,9 @@ from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("sathyam")
+logger = logging.getLogger("vasthav")
 
-app = FastAPI(title="Sathyam AI Master Engine")
+app = FastAPI(title="Vasthav AI Master Engine")
 
 app.add_middleware(
     CORSMiddleware,
@@ -141,7 +141,7 @@ def call_reality_defender(content: bytes, filename: str):
 # ---------------------------------------------------------------------------
 @app.get("/")
 async def health():
-    return {"status": "ok", "service": "Sathyam AI Master Engine"}
+    return {"status": "ok", "service": "Vasthav AI Master Engine"}
 
 
 @app.post("/analyze/live-chunk")
@@ -284,7 +284,7 @@ async def create_order(plan_type: str = Form(...)):
     order = razorpay_client.order.create(data={
         "amount": amount,
         "currency": "INR",
-        "receipt": f"sathyam_{plan_type}",
+        "receipt": f"vasthav_{plan_type}",
         "payment_capture": 1,
     })
     return {"order_id": order["id"], "amount": amount, "key_id": RAZORPAY_KEY_ID}

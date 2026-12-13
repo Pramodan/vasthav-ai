@@ -1,4 +1,4 @@
-package com.sathyamai.shield
+package com.vasthavai.shield
 
 import android.app.Service
 import android.content.Intent
@@ -44,7 +44,7 @@ class LiveShieldService : Service() {
     private val client = OkHttpClient()
 
     // Replace with your live Render backend URL (also update app_ui.html's SERVER_URL)
-    private val baseServerUrl = "https://sathyam-ai.onrender.com"
+    private val baseServerUrl = "https://vasthav-ai.onrender.com"
     private val audioEndpoint = "$baseServerUrl/analyze/live-chunk"
     private val videoEndpoint = "$baseServerUrl/analyze/video-frame"
 
@@ -52,7 +52,7 @@ class LiveShieldService : Service() {
         super.onCreate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         floatingBadge = TextView(this).apply {
-            text = "🟢 Sathyam AI: സുരക്ഷിതം"
+            text = "🟢 Vasthav AI: സുരക്ഷിതം"
             setTextColor(Color.WHITE)
             setBackgroundColor(Color.parseColor("#16A34A"))
             setPadding(32, 18, 32, 18)
@@ -156,7 +156,7 @@ class LiveShieldService : Service() {
         imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
 
         virtualDisplay = projection.createVirtualDisplay(
-            "SathyamAIShieldCapture",
+            "VasthavAIShieldCapture",
             width, height, density,
             android.hardware.display.DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             imageReader?.surface,

@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SathyamAIShield"
+rootProject.name = "VasthavAIShield"
 include(":app")

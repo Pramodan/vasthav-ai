@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.sathyamai.shield"
+    namespace = "com.vasthavai.shield"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.sathyamai.shield"
+        applicationId = "com.vasthavai.shield"
         minSdk = 29 // AudioPlaybackCaptureConfiguration requires API 29+
         targetSdk = 34
         versionCode = 1

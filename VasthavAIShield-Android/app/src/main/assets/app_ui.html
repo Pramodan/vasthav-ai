@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sathyam AI App</title>
+    <title>Vasthav AI App</title>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <style>
         body { background: #0b1120; color: #f8fafc; font-family: sans-serif; padding: 20px; margin: 0; }
@@ -19,7 +19,7 @@
 </head>
 <body>
 
-<h1>🛡️ Sathyam AI Shield</h1>
+<h1>🛡️ Vasthav AI Shield</h1>
 
 <div class="card">
     <div id="statusText" style="text-align:center; font-weight:bold;">🔴 ലൈവ് ഷീൽഡ് ഓഫാണ്</div>
@@ -41,7 +41,7 @@
 </div>
 
 <script>
-    const SERVER_URL = "https://sathyam-ai.onrender.com";
+    const SERVER_URL = "https://vasthav-ai.onrender.com";
     let shieldOn = false;
 
     function toggleShield() {
@@ -102,10 +102,10 @@
             key: order.key_id,
             amount: order.amount,
             currency: "INR",
-            name: "Sathyam AI",
+            name: "Vasthav AI",
             order_id: order.order_id,
             handler: function () {
-                localStorage.setItem("sathyam_pro_active", "true");
+                localStorage.setItem("vasthav_pro_active", "true");
                 alert("✅ പേയ്‌മെന്റ് വിജയിച്ചു! Pro പ്ലാൻ സജീവമായി.");
             }
         }).open();

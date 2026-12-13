@@ -1,4 +1,4 @@
-package com.sathyamai.shield
+package com.vasthavai.shield
 
 import android.app.Activity
 import android.content.Context
