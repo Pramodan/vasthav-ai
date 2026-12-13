@@ -11,8 +11,31 @@ android {
         applicationId = "com.vasthavai.shield"
         minSdk = 29 // AudioPlaybackCaptureConfiguration requires API 29+
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
+    }
+
+    // Release signing: reads from environment variables so the keystore
+    // itself and its passwords never have to be committed to the repo.
+    // In CI (see .github/workflows/android-release.yml) these are set from
+    // GitHub Actions secrets; the keystore file is decoded from a secret at
+    // build time into app/release.jks. Locally, Android Studio can also set
+    // these as Gradle properties / env vars if you ever build a release here.
+    val releaseStoreFile = System.getenv("ANDROID_KEYSTORE_PATH")
+    val releaseStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+    val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+    val hasReleaseSigning = !releaseStoreFile.isNullOrBlank()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
@@ -22,6 +45,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

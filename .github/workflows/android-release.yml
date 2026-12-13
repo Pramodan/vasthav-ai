@@ -1,0 +1,90 @@
+name: Build Vasthav AI Android Release (AAB)
+
+# Builds a signed Android App Bundle (.aab) ready for Google Play Console,
+# entirely inside GitHub's cloud runners (no local Android SDK needed).
+#
+# Required one-time setup (repo Settings -> Secrets and variables -> Actions
+# -> New repository secret), 4 secrets:
+#   ANDROID_KEYSTORE_BASE64   - base64 of the release .jks keystore file
+#   ANDROID_KEYSTORE_PASSWORD - keystore password
+#   ANDROID_KEY_ALIAS         - key alias inside the keystore
+#   ANDROID_KEY_PASSWORD      - key password (often same as keystore password)
+#
+# Runs automatically whenever Android app code changes on main, and can also
+# be triggered manually from the Actions tab ("Run workflow").
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "VasthavAIShield-Android/**"
+      - ".github/workflows/android-release.yml"
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: VasthavAIShield-Android
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Always build a debug APK (for quick phone-install testing, no signing secrets needed)
+        run: gradle :app:assembleDebug --no-daemon
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vasthav-ai-debug-apk
+          path: VasthavAIShield-Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: warn
+
+      - name: Check whether release-signing secrets are configured
+        id: signing
+        run: |
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secret is not set yet, so the signed release .aab was skipped. Add the 4 ANDROID_* secrets in Settings -> Secrets and variables -> Actions, then re-run this workflow."
+          fi
+
+      - name: Decode release keystore
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > app/release.jks
+
+      - name: Build signed release AAB
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          ANDROID_KEYSTORE_PATH: release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle :app:bundleRelease --no-daemon
+
+      - name: Upload release AAB
+        if: steps.signing.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vasthav-ai-release-aab
+          path: VasthavAIShield-Android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: warn
