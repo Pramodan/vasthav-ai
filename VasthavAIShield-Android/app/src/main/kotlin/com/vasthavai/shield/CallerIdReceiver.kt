@@ -33,7 +33,8 @@ class CallerIdReceiver : BroadcastReceiver() {
     companion object {
         const val NOTIF_CHANNEL_ID = "vasthav_callerid_alerts"
         const val NOTIF_CHANNEL_NAME = "Caller ID അലേർട്ടുകൾ"
-        private const val BASE_SERVER_URL = "https://sathyam-ai.onrender.com"
+        // Single source of truth: see the same comment in LiveShieldService.kt.
+        private const val BASE_SERVER_URL = "https://vasthav-backend.onrender.com"
     }
 
     override fun onReceive(context: Context, intent: Intent) {

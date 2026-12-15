@@ -32,6 +32,36 @@ class MainActivity : AppCompatActivity() {
                 putExtra("DATA", result.data)
             }
             startForegroundService(serviceIntent)
+            webView.evaluateJavascript("onShieldStarted && onShieldStarted()", null)
+        } else {
+            // User cancelled the "start capture" system dialog — reflect that
+            // back in the UI instead of leaving the button stuck in a wrong state.
+            webView.evaluateJavascript("onShieldCancelled && onShieldCancelled()", null)
+        }
+    }
+
+    // RECORD_AUDIO is a dangerous permission: AudioPlaybackCaptureConfiguration
+    // (used by LiveShieldService to listen to call/video audio) throws a
+    // SecurityException at runtime if it isn't granted, even though it's
+    // declared in the manifest. We ask for it right before starting the
+    // screen/audio capture flow, not on every app launch.
+    private val recordAudioPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            requestOverlayThenStartProjection()
+        } else {
+            webView.evaluateJavascript("onShieldCancelled && onShieldCancelled()", null)
+        }
+    }
+
+    private val overlayPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (Settings.canDrawOverlays(this)) {
+            projectionLauncher.launch(mediaProjectionManager.createScreenCaptureIntent())
+        } else {
+            webView.evaluateJavascript("onShieldCancelled && onShieldCancelled()", null)
         }
     }
 
@@ -99,15 +129,35 @@ class MainActivity : AppCompatActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    // Push the real, current native state into the UI once the
+                    // page has loaded, so reopening the app (e.g. after Live
+                    // Shield was left running) shows the correct status instead
+                    // of always resetting to "off".
+                    val liveShieldActive = LiveShieldService.isRunning
+                    view?.evaluateJavascript(
+                        "window.__vasthavShieldActive = $liveShieldActive; refreshAllStatuses && refreshAllStatuses();",
+                        null
+                    )
+                }
+            }
             addJavascriptInterface(WebAppInterface(), "AndroidBridge")
             loadUrl("file:///android_asset/app_ui.html")
         }
         setContentView(webView)
 
         mediaProjectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        if (!Settings.canDrawOverlays(this)) {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+    }
+
+    private fun requestOverlayThenStartProjection() {
+        if (Settings.canDrawOverlays(this)) {
+            projectionLauncher.launch(mediaProjectionManager.createScreenCaptureIntent())
+        } else {
+            overlayPermissionLauncher.launch(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+            )
         }
     }
 
@@ -115,7 +165,13 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun startLiveProtection() {
             runOnUiThread {
-                projectionLauncher.launch(mediaProjectionManager.createScreenCaptureIntent())
+                if (ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED
+                ) {
+                    recordAudioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                } else {
+                    requestOverlayThenStartProjection()
+                }
             }
         }
 
@@ -123,6 +179,9 @@ class MainActivity : AppCompatActivity() {
         fun stopLiveProtection() {
             stopService(Intent(this@MainActivity, LiveShieldService::class.java))
         }
+
+        @JavascriptInterface
+        fun isLiveShieldActive(): Boolean = LiveShieldService.isRunning
 
         // "സാധാരണ കോൾ ഓട്ടോ-ചെക്ക്" feature: user picks the folder their
         // phone already saves call recordings to, once; after that every
