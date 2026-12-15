@@ -11,8 +11,8 @@ android {
         applicationId = "com.vasthavai.shield"
         minSdk = 29 // AudioPlaybackCaptureConfiguration requires API 29+
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
     }
 
     // Release signing: reads from environment variables so the keystore

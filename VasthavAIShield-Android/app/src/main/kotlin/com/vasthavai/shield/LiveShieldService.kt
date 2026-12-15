@@ -1,7 +1,11 @@
 package com.vasthavai.shield
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.Service
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -15,11 +19,14 @@ import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import android.os.IBinder
 import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.TextView
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import kotlinx.coroutines.*
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -28,6 +35,19 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
 class LiveShieldService : Service() {
+
+    companion object {
+        // Tracks whether Live Shield is currently running so the UI (and
+        // MainActivity, via the JS bridge) can reflect the real state after
+        // the app is reopened, instead of always assuming it's off.
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+
+        const val NOTIF_CHANNEL_ID = "vasthav_live_shield"
+        const val NOTIF_CHANNEL_NAME = "Live Shield സജീവം"
+        const val FOREGROUND_NOTIF_ID = 9002
+    }
 
     private lateinit var windowManager: WindowManager
     private lateinit var floatingBadge: TextView
@@ -43,8 +63,10 @@ class LiveShieldService : Service() {
     private val serviceScope = CoroutineScope(Dispatchers.IO + Job())
     private val client = OkHttpClient()
 
-    // Replace with your live Render backend URL (also update app_ui.html's SERVER_URL)
-    private val baseServerUrl = "https://sathyam-ai.onrender.com"
+    // Single source of truth for the backend host. If this ever changes,
+    // also update app_ui.html's SERVER_URL, CallerIdReceiver's
+    // BASE_SERVER_URL and CallRecordingWatcherService's baseServerUrl.
+    private val baseServerUrl = "https://vasthav-backend.onrender.com"
     private val audioEndpoint = "$baseServerUrl/analyze/live-chunk"
     private val videoEndpoint = "$baseServerUrl/analyze/video-frame"
 
@@ -74,15 +96,54 @@ class LiveShieldService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // REQUIRED: this service is started with startForegroundService() and
+        // declares foregroundServiceType="mediaProjection" in the manifest.
+        // Android kills the app (ForegroundServiceDidNotStartInTimeException)
+        // if startForeground() isn't called within seconds of that — so this
+        // must run first, before any capture setup.
+        createNotificationChannel()
+        val notification = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+            .setContentTitle("Vasthav AI Live Shield സജീവം")
+            .setContentText("കോളുകളും വീഡിയോ കോളുകളും തത്സമയം പരിശോധിക്കുന്നു.")
+            .setOngoing(true)
+            .build()
+        ServiceCompat.startForeground(
+            this,
+            FOREGROUND_NOTIF_ID,
+            notification,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            } else {
+                0
+            }
+        )
+
         val resultCode = intent?.getIntExtra("RESULT_CODE", -1) ?: -1
         val resultData: Intent? = intent?.getParcelableExtra("DATA")
         if (resultCode != -1 && resultData != null) {
             val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             mediaProjection = manager.getMediaProjection(resultCode, resultData)
+            isRunning = true
             startAudioCapture()
             startScreenFrameCapture()
+        } else {
+            // Started without valid projection data (e.g. after an unexpected
+            // process restart) — nothing useful to do, stop cleanly rather
+            // than sit as a dead foreground service.
+            stopSelf()
         }
         return START_STICKY
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                NOTIF_CHANNEL_ID, NOTIF_CHANNEL_NAME, NotificationManager.IMPORTANCE_LOW
+            )
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
+        }
     }
 
     // ------------------------------------------------------------------
@@ -249,6 +310,7 @@ class LiveShieldService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        isRunning = false
         serviceScope.cancel()
         audioRecord?.stop()
         audioRecord?.release()

@@ -45,7 +45,8 @@ class CallRecordingWatcherService : Service() {
 
     private val serviceScope = CoroutineScope(Dispatchers.IO + Job())
     private val client = OkHttpClient()
-    private val baseServerUrl = "https://sathyam-ai.onrender.com"
+    // Single source of truth: see the same comment in LiveShieldService.kt.
+    private val baseServerUrl = "https://vasthav-backend.onrender.com"
 
     override fun onCreate() {
         super.onCreate()

@@ -451,3 +451,28 @@ async def create_order(plan_type: str = Form(...)):
         "payment_capture": 1,
     })
     return {"order_id": order["id"], "amount": amount, "key_id": RAZORPAY_KEY_ID}
+
+
+@app.post("/payment/verify")
+async def verify_payment(
+    razorpay_order_id: str = Form(...),
+    razorpay_payment_id: str = Form(...),
+    razorpay_signature: str = Form(...),
+):
+    """Confirms a Razorpay checkout actually succeeded, by verifying the
+    HMAC signature Razorpay returns to the client. The client-side "Pro
+    active" flag must only be set after this returns ok=True — trusting the
+    checkout.js success handler alone lets anyone mark themselves Pro
+    without paying, since that handler fires purely in client JS."""
+    if razorpay_client is None:
+        return {"ok": False, "error": "Razorpay keys not configured on server"}
+    try:
+        razorpay_client.utility.verify_payment_signature({
+            "razorpay_order_id": razorpay_order_id,
+            "razorpay_payment_id": razorpay_payment_id,
+            "razorpay_signature": razorpay_signature,
+        })
+        return {"ok": True}
+    except razorpay.errors.SignatureVerificationError:
+        logger.warning("Razorpay signature verification failed for order %s", razorpay_order_id)
+        return {"ok": False, "error": "Payment signature could not be verified"}
