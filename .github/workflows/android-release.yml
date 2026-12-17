@@ -4,11 +4,13 @@ name: Build Vasthav AI Android Release (AAB)
 # entirely inside GitHub's cloud runners (no local Android SDK needed).
 #
 # Required one-time setup (repo Settings -> Secrets and variables -> Actions
-# -> New repository secret), 4 secrets:
+# -> New repository secret), 5 secrets:
 #   ANDROID_KEYSTORE_BASE64   - base64 of the release .jks keystore file
 #   ANDROID_KEYSTORE_PASSWORD - keystore password
 #   ANDROID_KEY_ALIAS         - key alias inside the keystore
 #   ANDROID_KEY_PASSWORD      - key password (often same as keystore password)
+#   VASTHAV_APP_API_KEY       - shared-secret app API key; must match
+#                               APP_API_KEY on the Render backend
 #
 # Runs automatically whenever Android app code changes on main, and can also
 # be triggered manually from the Actions tab ("Run workflow").
@@ -50,6 +52,8 @@ jobs:
           gradle-version: "8.14.3"
 
       - name: Always build a debug APK (for quick phone-install testing, no signing secrets needed)
+        env:
+          VASTHAV_APP_API_KEY: ${{ secrets.VASTHAV_APP_API_KEY }}
         run: gradle :app:assembleDebug --no-daemon
 
       - name: Upload debug APK
@@ -87,6 +91,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VASTHAV_APP_API_KEY: ${{ secrets.VASTHAV_APP_API_KEY }}
         run: gradle :app:bundleRelease --no-daemon
 
       - name: Upload release AAB
