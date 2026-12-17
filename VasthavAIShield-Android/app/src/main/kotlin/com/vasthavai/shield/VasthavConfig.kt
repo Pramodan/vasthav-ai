@@ -16,7 +16,7 @@ package com.vasthavai.shield
  * Hive bill on your account. Keep this value in sync with Render.
  */
 object VasthavConfig {
-    const val BASE_SERVER_URL = "https://vasthav-ai.onrender.com" // set per user: service renamed to "Vasthav AI" on Render
+    const val BASE_SERVER_URL = "https://vasthav-backend.onrender.com" // confirmed live Render URL (Dec 17, 2026)
     const val API_KEY = "" // TODO: set to match APP_API_KEY on Render, then keep both in sync
     const val API_KEY_HEADER = "X-Vasthav-Key"
 
