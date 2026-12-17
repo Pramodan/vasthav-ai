@@ -8,3 +8,4 @@ opencv-python-headless
 pillow
 razorpay
 SpeechRecognition
+psycopg2-binary

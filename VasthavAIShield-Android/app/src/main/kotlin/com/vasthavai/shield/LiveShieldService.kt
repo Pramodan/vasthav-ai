@@ -44,9 +44,8 @@ class LiveShieldService : Service() {
     private val client = OkHttpClient()
 
     // Replace with your live Render backend URL (also update app_ui.html's SERVER_URL)
-    private val baseServerUrl = "https://sathyam-ai.onrender.com"
-    private val audioEndpoint = "$baseServerUrl/analyze/live-chunk"
-    private val videoEndpoint = "$baseServerUrl/analyze/video-frame"
+    private val audioEndpoint = "${VasthavConfig.BASE_SERVER_URL}/analyze/live-chunk"
+    private val videoEndpoint = "${VasthavConfig.BASE_SERVER_URL}/analyze/video-frame"
 
     override fun onCreate() {
         super.onCreate()
@@ -129,7 +128,7 @@ class LiveShieldService : Service() {
             .build()
 
         try {
-            client.newCall(Request.Builder().url(audioEndpoint).post(body).build()).execute().use { res ->
+            client.newCall(VasthavConfig.requestBuilder(audioEndpoint).post(body).build()).execute().use { res ->
                 if (res.isSuccessful) {
                     val json = JSONObject(res.body?.string() ?: "{}")
                     updateBadgeFromResult(json, prefix = "ശബ്ദം")
@@ -209,7 +208,7 @@ class LiveShieldService : Service() {
             .build()
 
         try {
-            client.newCall(Request.Builder().url(videoEndpoint).post(body).build()).execute().use { res ->
+            client.newCall(VasthavConfig.requestBuilder(videoEndpoint).post(body).build()).execute().use { res ->
                 if (res.isSuccessful) {
                     val json = JSONObject(res.body?.string() ?: "{}")
                     updateBadgeFromResult(json, prefix = "വീഡിയോ")

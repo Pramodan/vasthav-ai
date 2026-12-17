@@ -33,7 +33,6 @@ class CallerIdReceiver : BroadcastReceiver() {
     companion object {
         const val NOTIF_CHANNEL_ID = "vasthav_callerid_alerts"
         const val NOTIF_CHANNEL_NAME = "Caller ID അലേർട്ടുകൾ"
-        private const val BASE_SERVER_URL = "https://sathyam-ai.onrender.com"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -56,8 +55,8 @@ class CallerIdReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val client = OkHttpClient()
-                val url = "$BASE_SERVER_URL/callerid/check?phone_number=${incomingNumber.trim()}"
-                client.newCall(Request.Builder().url(url).get().build()).execute().use { res ->
+                val url = "${VasthavConfig.BASE_SERVER_URL}/callerid/check?phone_number=${incomingNumber.trim()}"
+                client.newCall(VasthavConfig.requestBuilder(url).get().build()).execute().use { res ->
                     if (!res.isSuccessful) return@use
                     val json = JSONObject(res.body?.string() ?: "{}")
                     val isLikelyScam = json.optBoolean("is_likely_scam", false)

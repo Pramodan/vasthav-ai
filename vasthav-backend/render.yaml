@@ -1,15 +1,21 @@
 services:
   - type: web
-    name: vasthav-backend
+    name: vasthav-ai
     env: python
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
     envVars:
-      - key: HIVE_API_KEY
-        sync: false
       - key: REALITY_DEFENDER_API_KEY
+        sync: false
+      - key: HIVE_API_KEY
         sync: false
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_API_KEY
+        sync: false
+      - key: RATE_LIMIT_PER_MINUTE
         sync: false

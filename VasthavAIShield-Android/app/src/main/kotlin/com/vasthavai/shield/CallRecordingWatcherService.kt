@@ -45,7 +45,6 @@ class CallRecordingWatcherService : Service() {
 
     private val serviceScope = CoroutineScope(Dispatchers.IO + Job())
     private val client = OkHttpClient()
-    private val baseServerUrl = "https://sathyam-ai.onrender.com"
 
     override fun onCreate() {
         super.onCreate()
@@ -127,7 +126,7 @@ class CallRecordingWatcherService : Service() {
                 .build()
 
             client.newCall(
-                Request.Builder().url("$baseServerUrl/analyze/file").post(body).build()
+                VasthavConfig.requestBuilder("${VasthavConfig.BASE_SERVER_URL}/analyze/file").post(body).build()
             ).execute().use { res ->
                 if (!res.isSuccessful) return
                 val json = JSONObject(res.body?.string() ?: "{}")
