@@ -13,6 +13,21 @@ android {
         targetSdk = 34
         versionCode = 2
         versionName = "1.1.0"
+
+        // Shared-secret app API key: never hardcoded/committed. Read from an
+        // env var (set locally, or from a GitHub Actions secret in CI -- see
+        // .github/workflows/android-release.yml) and baked in as a
+        // BuildConfig constant only inside the built binary, never in
+        // source control. Must match APP_API_KEY on the Render backend.
+        buildConfigField(
+            "String",
+            "VASTHAV_APP_API_KEY",
+            "\"" + (System.getenv("VASTHAV_APP_API_KEY") ?: "") + "\""
+        )
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     // Release signing: reads from environment variables so the keystore

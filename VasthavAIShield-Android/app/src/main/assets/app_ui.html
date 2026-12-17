@@ -96,7 +96,22 @@
 </div>
 
 <script>
-    const SERVER_URL = "https://sathyam-ai.onrender.com";
+    // Server URL and the app-level API key come from VasthavConfig via the
+    // native AndroidBridge (injected at build time, never hardcoded here).
+    // The literal fallback below is only used if the bridge is ever
+    // missing, and must be kept in sync with VasthavConfig.BASE_SERVER_URL.
+    const SERVER_URL = (window.AndroidBridge && AndroidBridge.getServerUrl && AndroidBridge.getServerUrl())
+        || "https://vasthav-backend.onrender.com";
+
+    function authHeaders() {
+        if (window.AndroidBridge && AndroidBridge.getApiKey && AndroidBridge.getApiKeyHeaderName) {
+            const key = AndroidBridge.getApiKey();
+            const headerName = AndroidBridge.getApiKeyHeaderName();
+            if (key) return { [headerName]: key };
+        }
+        return {};
+    }
+
     let shieldOn = false;
 
     // ------------------------------------------------------------------
@@ -446,7 +461,7 @@
             const formData = new FormData();
             formData.append("phone_number", number);
             formData.append("is_scam", isScam ? "true" : "false");
-            await fetch(`${SERVER_URL}/callerid/report`, { method: "POST", body: formData });
+            await fetch(`${SERVER_URL}/callerid/report`, { method: "POST", headers: authHeaders(), body: formData });
             alert(t("reportDone"));
             input.value = "";
         } catch (e) {
@@ -504,7 +519,7 @@
         if (link) formData.append("link", link);
 
         try {
-            const response = await fetch(`${SERVER_URL}/analyze/file`, { method: "POST", body: formData });
+            const response = await fetch(`${SERVER_URL}/analyze/file`, { method: "POST", headers: authHeaders(), body: formData });
             const data = await response.json();
             let scamLine = "";
             if (data.scam_phrases_found && data.scam_phrases_found.length) {
@@ -527,7 +542,7 @@
     async function buyPro(plan) {
         const formData = new FormData();
         formData.append("plan_type", plan);
-        const res = await fetch(`${SERVER_URL}/payment/create-order`, { method: "POST", body: formData });
+        const res = await fetch(`${SERVER_URL}/payment/create-order`, { method: "POST", headers: authHeaders(), body: formData });
         const order = await res.json();
 
         new Razorpay({

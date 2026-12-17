@@ -112,6 +112,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class WebAppInterface {
+        // Lets app_ui.html (a plain WebView page with no build-time
+        // injection of its own) read the real server URL and the shared
+        // API key from VasthavConfig at runtime, instead of hardcoding
+        // either in the committed HTML/JS.
+        @JavascriptInterface
+        fun getServerUrl(): String = VasthavConfig.BASE_SERVER_URL
+
+        @JavascriptInterface
+        fun getApiKeyHeaderName(): String = VasthavConfig.API_KEY_HEADER
+
+        @JavascriptInterface
+        fun getApiKey(): String = VasthavConfig.API_KEY
+
         @JavascriptInterface
         fun startLiveProtection() {
             runOnUiThread {
