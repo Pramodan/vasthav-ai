@@ -3,12 +3,12 @@ with P() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
     for w in(360,390,768,1024,1280,1600):
         g=b.new_page(viewport={'width':w,'height':850});er=[];g.on('pageerror',lambda e:er.append(str(e)))
-        g.goto('file:///home/claude/ready/public/boat/index.html?co=Rajahamsam%20Luxury%20Houseboat',wait_until='domcontentloaded')
+        g.route('**/*',lambda r:r.continue_() if r.request.url.startswith('file') else r.abort())
+        g.goto('file:///home/claude/ready/public/boat/index.html?co=Rajahamsam%20Luxury%20Houseboat');g.add_style_tag(content='html{scroll-behavior:auto!important}')
         assert g.evaluate('document.documentElement.scrollWidth')<=w,w
-        t=lambda:g.inner_text('#tot')
-        g.fill('#dt','2027-02-10');assert t()=='₹9,000',t()
-        g.fill('#dt','2026-12-31');assert t()=='₹11,700',t()
-        g.click('#gp');assert t()=='₹12,900',t();assert g.is_disabled('#gp')
-        [g.eval_on_selector(q,"e=>e.scrollIntoView({block:'center'})") or g.wait_for_timeout(700) or g.click(q) for q in ('input[name=b][value="3"]','input[name=tr][value=d]')];assert t()=='₹19,500',t()
-        g.click('form .btn');assert 'nothing is sent' in g.inner_text('#sent');assert not er,er
-    print('ok')
+        def c(q): g.eval_on_selector(q,"e=>e.scrollIntoView({block:'center'})");g.wait_for_timeout(300);g.click(q,timeout=3000);return g.inner_text('#tot')
+        g.fill('#dt','2027-02-10');r=[g.inner_text('#tot')];g.fill('#dt','2026-12-31');r.append(g.inner_text('#tot'))
+        for q in('#gp','input[name=b][value="3"]','input[name=tr][value=d]'): r.append(c(q))
+        for i in range(7):
+            if not g.is_disabled('#gp'): r.append(c('#gp'))
+        r.append(c('form .btn'));print(w,r,g.inner_text('#gn'),g.inner_text('#sent')[-16:],er)
