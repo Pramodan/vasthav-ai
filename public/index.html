@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office Desk demo</title><meta name="robots" content="noindex">
+<meta name="description" content="Tasks, attendance, announcements and staff reports for small companies, in six languages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#1d4ed8;--a:#f59e0b;--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Noto Sans Malayalam","Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Kannada","Noto Sans Telugu",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+.hidden{display:none!important}
+header{background:var(--p);color:var(--pi,#fff);padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header img{height:44px;width:44px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
+.brand h1{margin:0;font-size:20px;line-height:1.2}
+.brand small{opacity:.85}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px}
+.chip option{color:#111;background:#fff}select.chip{width:auto;padding:5px 10px}
+.chip:hover{background:rgba(255,255,255,.28)}
+nav{background:var(--card);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 10px;position:sticky;top:0;z-index:20;scrollbar-width:none}
+nav button{background:none;border:0;color:#4b5563;min-height:46px;font-weight:600;padding:12px 14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+nav button.on{border-bottom-color:var(--a);color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media(max-width:600px){.btn.sm{padding:9px 13px}.hdr-right{margin-left:0}main{padding:14px}.toolbar input,.toolbar select{flex:1 1 44%;min-width:0}input,select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{max-width:1150px;margin:0 auto;padding:18px}
+.demo-bar{background:#fff7ed;color:#9a3412;text-align:center;padding:6px 10px;font-size:13px;border-bottom:1px solid #fed7aa}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid var(--line)}
+.card h3{margin:0 0 10px;font-size:16px}
+.stat .n{font-size:30px;font-weight:700}
+.stat .l{color:var(--mute);font-size:13px}
+.stat.red .n{color:var(--bad)}.stat.green .n{color:var(--ok)}.stat.amber .n{color:var(--warn)}.stat.blue .n{color:var(--p)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar h2{margin:0 auto 0 0;font-size:20px}
+.btn{background:var(--p);color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--p);outline-offset:-1px}
+.toolbar input,.toolbar select{width:auto;min-width:150px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:600}
+.task{border-left:6px solid var(--bad);display:flex;flex-direction:column;gap:6px}
+.task.done{border-left-color:var(--ok)}
+.task.overdue{border-left-color:var(--bad);background:#fff5f5}
+.task .top{display:flex;gap:10px;align-items:flex-start}
+.task .tt{font-weight:700;font-size:16px;flex:1}
+.meta{color:var(--mute);font-size:13px;display:flex;gap:12px;flex-wrap:wrap}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}
+.pill.high{background:#fee2e2;color:#b91c1c}.pill.medium{background:#fef3c7;color:#92400e}.pill.low{background:#e0f2fe;color:#075985}
+.pill.done{background:#dcfce7;color:#166534}.pill.pending{background:#fee2e2;color:#b91c1c}.pill.late{background:#fef3c7;color:#92400e}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none;margin-top:4px;background:var(--bad);box-shadow:0 0 0 3px #fee2e2}
+.done .dot{background:var(--ok);box-shadow:0 0 0 3px #dcfce7}
+.upd{background:#f9fafb;border-radius:8px;padding:6px 10px;font-size:13px}
+.upd b{font-weight:600}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.02em}
+.tbl{overflow-x:auto}
+.bar{height:10px;background:#eef2f7;border-radius:6px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.rank{font-weight:700;color:var(--p)}
+.empty{color:var(--mute);text-align:center;padding:30px}
+.ann{border-left:5px solid var(--a)}
+.ann .meta{margin-top:6px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:50}
+.modal{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:20px}
+.modal h3{margin:0 0 6px}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;z-index:60;max-width:90%}
+.toast.bad{background:var(--bad)}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login{max-width:400px;width:100%}
+.login .logo{text-align:center;margin-bottom:10px}
+.login .logo img{height:70px}
+.login h2{text-align:center;margin:4px 0 2px}
+.login p.sub{text-align:center;color:var(--mute);margin:0 0 10px}
+.foot{text-align:center;color:var(--mute);font-size:12px;padding:20px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);font-weight:400;margin:8px 0}
+.check input{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer}
+.seg button.on{background:var(--p);color:#fff}
+.big{font-size:18px;padding:14px 22px}
+.svgchart text{font-size:11px;fill:#374151}
+@media(max-width:600px){main{padding:12px}.brand h1{font-size:17px}.stat .n{font-size:24px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== JC Office Desk — core logic (shared by the Cloudflare Worker and the browser demo) =====
+// © JC Soft. All rights reserved.
+const Core = (() => {
+  const uid = () =>
+    (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, '').slice(0, 20);
+
+  const LANG_CODES = ['ml', 'en', 'hi', 'ta', 'kn', 'te'];
+  const pickLang = (v, d = 'ml') => (LANG_CODES.includes(v) ? v : d);
+  const DEFAULT_SETTINGS = {
+    companyName: 'My Company',
+    tagline: '',
+    logo: '',
+    primary: '#1d4ed8',
+    accent: '#f59e0b',
+    lang: 'ml',
+    languages: ['ml', 'en', 'hi', 'ta', 'kn', 'te'],
+    tzOffset: 330, // minutes; India = +5:30
+    workStart: '09:30',
+    modules: { attendance: true, announcements: true, reports: true },
+    designations: ['Managing Director', 'Manager', 'Office Administrator', 'Accountant', 'Sales Executive', 'Field Staff'],
+    departments: ['Management', 'Office', 'Sales', 'Accounts', 'Field'],
+    taskFields: [],
+    poweredBy: true,
+  };
+
+  const err = (code, status = 400) => Object.assign(new Error(code), { status });
+  const nowIso = () => new Date().toISOString();
+  const localDate = (tz, d = new Date()) => new Date(d.getTime() + tz * 60000).toISOString().slice(0, 10);
+  const localTime = (tz, d = new Date()) => new Date(d.getTime() + tz * 60000).toISOString().slice(11, 16);
+  const isMgmt = (u) => u && (u.role === 'admin' || u.role === 'manager');
+  const clean = (s, max = 2000) => String(s ?? '').trim().slice(0, max);
+  const publicUser = (u) => { const { passHash, ...rest } = u; return rest; };
+
+  async function hashPw(pw, salt) {
+    salt = salt || uid().slice(0, 16);
+    const enc = new TextEncoder();
+    if (!crypto.subtle) { // very old browsers in demo mode only
+      let h = 0; for (const c of salt + pw) h = (h * 31 + c.charCodeAt(0)) | 0;
+      return salt + ':x' + (h >>> 0).toString(16);
+    }
+    const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+    return salt + ':' + [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  const checkPw = async (pw, stored) => !!stored && (await hashPw(pw, stored.split(':')[0])) === stored;
+
+  async function getSettings(store) {
+    const s = await store.get('settings', 'main');
+    return { ...DEFAULT_SETTINGS, ...(s || {}), modules: { ...DEFAULT_SETTINGS.modules, ...((s && s.modules) || {}) } };
+  }
+
+  async function auth(store, token) {
+    if (!token) throw err('unauthorized', 401);
+    const s = await store.get('sessions', token);
+    if (!s || s.exp < Date.now()) throw err('unauthorized', 401);
+    const u = await store.get('users', s.userId);
+    if (!u || !u.active) throw err('unauthorized', 401);
+    return u;
+  }
+
+  // a new password signs that person out on every other device
+  async function endSessions(store, userId, keep) {
+    for (const s of await store.all('sessions')) if (s.userId === userId && s.id && s.id !== keep) await store.del('sessions', s.id);
+  }
+
+  function validUserInput(b, creating) {
+    const out = {
+      name: clean(b.name, 80), username: clean(b.username, 40).toLowerCase(), phone: clean(b.phone, 20),
+      designation: clean(b.designation, 60), department: clean(b.department, 60),
+      role: ['admin', 'manager', 'staff'].includes(b.role) ? b.role : 'staff', active: b.active !== false,
+    };
+    if (!out.name || !out.username) throw err('missing_fields');
+    if (!/^[a-z0-9._-]{3,40}$/.test(out.username)) throw err('bad_username');
+    if (creating && String(b.password || '').length < 6) throw err('short_password');
+    if (b.password && String(b.password).length < 6) throw err('short_password');
+    return out;
+  }
+
+  async function route(store, method, path, b, token) {
+    const parts = path.replace(/^\/+|\/+$/g, '').split('/');
+    const [r0, r1, r2] = parts;
+    const key = method + ' ' + r0 + (r1 ? '/:id' : '') + (r2 ? '/' + r2 : '');
+
+    if (key === 'GET status') {
+      const users = await store.all('users');
+      const s = await getSettings(store);
+      return { setup: users.length > 0, needCode: !!store.setupCode, settings: { companyName: s.companyName, tagline: s.tagline, logo: s.logo, primary: s.primary, accent: s.accent, lang: s.lang, languages: s.languages, poweredBy: s.poweredBy } };
+    }
+
+    if (key === 'POST setup') {
+      if ((await store.all('users')).length) throw err('already_setup', 403);
+      if (store.setupCode && String(b.setupCode || '').trim() !== store.setupCode) throw err('bad_code', 403);
+      const company = clean(b.companyName, 100);
+      if (!company) throw err('missing_fields');
+      const admin = validUserInput({ ...b, name: b.adminName, role: 'admin' }, true);
+      await store.put('settings', 'main', { ...DEFAULT_SETTINGS, companyName: company, lang: pickLang(b.lang) });
+      const id = uid();
+      await store.put('users', id, { id, ...admin, passHash: await hashPw(String(b.password)), createdAt: nowIso() });
+      return { ok: true };
+    }
+
+    if (key === 'POST login') {
+      const name = clean(b.username, 40).toLowerCase();
+      // five wrong passwords lock that username for 15 minutes
+      const tries = (await store.get('attempts', name)) || { n: 0, until: 0 };
+      if (tries.until > Date.now()) throw err('too_many', 429);
+      const users = await store.all('users');
+      const u = users.find((x) => x.username === name);
+      if (!u || !u.active || !(await checkPw(String(b.password || ''), u.passHash))) {
+        const n = (tries.until ? 0 : tries.n) + 1;
+        if (u) await store.put('attempts', name, n >= 5 ? { n, until: Date.now() + 15 * 60000 } : { n, until: 0 });
+        throw err('bad_login', 401);
+      }
+      if (tries.n) await store.del('attempts', name);
+      for (const s of await store.all('sessions')) if (s.exp < Date.now() && s.id) await store.del('sessions', s.id);
+      const t = uid() + uid();
+      await store.put('sessions', t, { id: t, userId: u.id, exp: Date.now() + 30 * 864e5 });
+      return { token: t };
+    }
+
+    // ---- everything below needs a logged-in user ----
+    const me = await auth(store, token);
+    const S = await getSettings(store);
+    const tz = S.tzOffset;
+    const mgmt = isMgmt(me);
+    const needMgmt = () => { if (!mgmt) throw err('forbidden', 403); };
+
+    switch (key) {
+      case 'POST logout':
+        await store.del('sessions', token);
+        return { ok: true };
+
+      case 'POST password': {
+        if (!(await checkPw(String(b.old || ''), me.passHash))) throw err('bad_password');
+        if (String(b.new || '').length < 6) throw err('short_password');
+        await store.put('users', me.id, { ...me, passHash: await hashPw(String(b.new)) });
+        await endSessions(store, me.id, token);
+        return { ok: true };
+      }
+
+      case 'GET bootstrap': {
+        const [users, tasks, updates, attendance, ann] = await Promise.all(
+          ['users', 'tasks', 'updates', 'attendance', 'announcements'].map((c) => store.all(c)));
+        const myTasks = mgmt ? tasks : tasks.filter((t) => t.assignee === me.id);
+        const ids = new Set(myTasks.map((t) => t.id));
+        return {
+          settings: S, me: publicUser(me), today: localDate(tz), now: localTime(tz),
+          users: mgmt ? users.map(publicUser) : users.map((u) => ({ id: u.id, name: u.name, designation: u.designation, department: u.department, role: u.role, active: u.active })),
+          tasks: myTasks, stats: tasks.map((x) => ({ assignee: x.assignee, due: x.due, status: x.status, completedDate: x.completedDate })), updates: updates.filter((x) => ids.has(x.taskId)),
+          attendance: mgmt ? attendance : attendance.filter((a) => a.userId === me.id),
+          announcements: ann.sort((a, b2) => b2.at.localeCompare(a.at)).slice(0, 100),
+        };
+      }
+
+      case 'PUT settings': {
+        if (me.role !== 'admin') throw err('forbidden', 403);
+        const list = (v, n) => (Array.isArray(v) ? v : []).map((x) => clean(x, 60)).filter(Boolean).slice(0, n);
+        const color = (v, d) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : d);
+        const logo = typeof b.logo === 'string' && (b.logo === '' || b.logo.startsWith('data:image/')) && b.logo.length < 400000 ? b.logo : S.logo;
+        const next = {
+          ...S, companyName: clean(b.companyName, 100) || S.companyName, tagline: clean(b.tagline, 150), logo,
+          primary: color(b.primary, S.primary), accent: color(b.accent, S.accent), lang: pickLang(b.lang, S.lang),
+          languages: (() => { const l = (Array.isArray(b.languages) ? b.languages : S.languages).filter((x) => LANG_CODES.includes(x)); const d = pickLang(b.lang, S.lang); return [...new Set([d, ...l])]; })(),
+          workStart: /^\d\d:\d\d$/.test(b.workStart || '') ? b.workStart : S.workStart,
+          modules: { attendance: !!(b.modules || {}).attendance, announcements: !!(b.modules || {}).announcements, reports: !!(b.modules || {}).reports },
+          designations: list(b.designations, 50), departments: list(b.departments, 50), taskFields: list(b.taskFields, 10),
+          poweredBy: b.poweredBy !== false,
+        };
+        await store.put('settings', 'main', next);
+        return next;
+      }
+
+      case 'POST users': {
+        needMgmt();
+        const u = validUserInput(b, true);
+        if (u.role === 'admin' && me.role !== 'admin') throw err('forbidden', 403);
+        if ((await store.all('users')).some((x) => x.username === u.username)) throw err('username_taken');
+        const id = uid();
+        const rec = { id, ...u, passHash: await hashPw(String(b.password)), createdAt: nowIso() };
+        await store.put('users', id, rec);
+        return publicUser(rec);
+      }
+      case 'PUT users/:id': {
+        needMgmt();
+        const cur = await store.get('users', r1);
+        if (!cur) throw err('not_found', 404);
+        if (me.role !== 'admin' && (cur.role === 'admin' || b.role === 'admin')) throw err('forbidden', 403);
+        const u = validUserInput(b, false);
+        if ((await store.all('users')).some((x) => x.username === u.username && x.id !== cur.id)) throw err('username_taken');
+        if (cur.id === me.id && (u.role !== me.role || !u.active)) throw err('cannot_change_self');
+        const rec = { ...cur, ...u, passHash: b.password ? await hashPw(String(b.password)) : cur.passHash };
+        await store.put('users', cur.id, rec);
+        if (b.password || !rec.active) await endSessions(store, cur.id, token);
+        return publicUser(rec);
+      }
+      case 'DELETE users/:id': {
+        needMgmt();
+        const cur = await store.get('users', r1);
+        if (!cur) throw err('not_found', 404);
+        if (cur.id === me.id) throw err('cannot_change_self');
+        if (cur.role === 'admin' && me.role !== 'admin') throw err('forbidden', 403);
+        await store.put('users', cur.id, { ...cur, active: false }); // keep history; just deactivate
+        await endSessions(store, cur.id, token);
+        return { ok: true };
+      }
+
+      case 'POST tasks': {
+        needMgmt();
+        const t = {
+          id: uid(), title: clean(b.title, 200), description: clean(b.description, 3000), assignee: clean(b.assignee, 40),
+          due: /^\d{4}-\d\d-\d\d$/.test(b.due || '') ? b.due : localDate(tz),
+          priority: ['high', 'medium', 'low'].includes(b.priority) ? b.priority : 'medium',
+          extra: Object.fromEntries(Object.entries(b.extra || {}).slice(0, 10).map(([k, v]) => [clean(k, 60), clean(v, 300)])),
+          status: 'pending', createdBy: me.id, createdAt: nowIso(), completedAt: null, completedDate: null,
+        };
+        if (!t.title || !t.assignee) throw err('missing_fields');
+        if (!(await store.get('users', t.assignee))) throw err('not_found', 404);
+        await store.put('tasks', t.id, t);
+        return t;
+      }
+      case 'PUT tasks/:id': {
+        const t = await store.get('tasks', r1);
+        if (!t) throw err('not_found', 404);
+        if (!mgmt && t.assignee !== me.id) throw err('forbidden', 403);
+        let next = { ...t };
+        if (mgmt && b.title !== undefined) {
+          next = {
+            ...next, title: clean(b.title, 200) || t.title, description: clean(b.description, 3000),
+            assignee: clean(b.assignee, 40) || t.assignee, due: /^\d{4}-\d\d-\d\d$/.test(b.due || '') ? b.due : t.due,
+            priority: ['high', 'medium', 'low'].includes(b.priority) ? b.priority : t.priority,
+            extra: Object.fromEntries(Object.entries(b.extra || {}).slice(0, 10).map(([k, v]) => [clean(k, 60), clean(v, 300)])),
+          };
+        }
+        if (b.status === 'done' && t.status !== 'done') next = { ...next, status: 'done', completedAt: nowIso(), completedDate: localDate(tz), completedBy: me.id };
+        if (b.status === 'pending' && t.status === 'done') { needMgmt(); next = { ...next, status: 'pending', completedAt: null, completedDate: null }; }
+        await store.put('tasks', t.id, next);
+        return next;
+      }
+      case 'DELETE tasks/:id': {
+        needMgmt();
+        await store.del('tasks', r1);
+        for (const u of (await store.all('updates')).filter((x) => x.taskId === r1)) await store.del('updates', u.id);
+        return { ok: true };
+      }
+      case 'POST tasks/:id/updates': {
+        const t = await store.get('tasks', r1);
+        if (!t) throw err('not_found', 404);
+        if (!mgmt && t.assignee !== me.id) throw err('forbidden', 403);
+        const text = clean(b.text, 1000);
+        if (!text) throw err('missing_fields');
+        const u = { id: uid(), taskId: t.id, userId: me.id, text, at: nowIso() };
+        await store.put('updates', u.id, u);
+        return u;
+      }
+
+      case 'POST attendance': {
+        if (!S.modules.attendance) throw err('forbidden', 403);
+        const date = localDate(tz), time = localTime(tz), id = me.id + '_' + date;
+        const cur = await store.get('attendance', id);
+        if (b.action === 'in') {
+          if (cur) throw err('already_in');
+          const rec = { id, userId: me.id, date, inAt: time, outAt: null, late: time > S.workStart };
+          await store.put('attendance', id, rec);
+          return rec;
+        }
+        if (b.action === 'out') {
+          if (!cur) throw err('not_in');
+          if (cur.outAt) throw err('already_out');
+          const rec = { ...cur, outAt: time };
+          await store.put('attendance', id, rec);
+          return rec;
+        }
+        throw err('missing_fields');
+      }
+
+      case 'POST announcements': {
+        needMgmt();
+        const text = clean(b.text, 2000);
+        if (!text) throw err('missing_fields');
+        const a = { id: uid(), text, createdBy: me.id, at: nowIso() };
+        await store.put('announcements', a.id, a);
+        return a;
+      }
+      case 'DELETE announcements/:id':
+        needMgmt();
+        await store.del('announcements', r1);
+        return { ok: true };
+    }
+    throw err('not_found', 404);
+  }
+
+  async function handle(store, method, path, body, token) {
+    try {
+      return { status: 200, data: await route(store, method, path, body || {}, token) };
+    } catch (e) {
+      return { status: e.status || 500, data: { error: e.status ? e.message : 'server_error' } };
+    }
+  }
+
+  // Sample data for sales demos (browser demo mode only)
+  async function seedDemo(store) {
+    const tz = 330, d = (n) => localDate(tz, new Date(Date.now() + n * 864e5));
+    await store.put('settings', 'main', { ...DEFAULT_SETTINGS, companyName: 'Sample Traders', tagline: 'Quality you can trust', lang: 'ml' });
+    const people = [
+      ['admin', 'Rajesh Menon', 'admin', 'Managing Director', 'Management'],
+      ['manager', 'Anitha Nair', 'manager', 'Manager', 'Management'],
+      ['suresh', 'Suresh Kumar', 'staff', 'Sales Executive', 'Sales'],
+      ['fathima', 'Fathima Beevi', 'staff', 'Accountant', 'Accounts'],
+      ['arun', 'Arun Das', 'staff', 'Field Staff', 'Field'],
+      ['divya', 'Divya Mohan', 'staff', 'Office Administrator', 'Office'],
+    ];
+    const ids = {};
+    const hash = await hashPw('demo123');
+    for (const [username, name, role, designation, department] of people) {
+      const id = uid(); ids[username] = id;
+      await store.put('users', id, { id, name, username, role, designation, department, phone: '', active: true, passHash: hash, createdAt: nowIso() });
+    }
+    const tasks = [
+      ['suresh', 'Call 15 new leads from the expo list', -2, 'high', true, -2],
+      ['suresh', 'Send quotation to Joseph Enterprises', 0, 'high', false],
+      ['suresh', 'Follow up with Kannur customer', -1, 'medium', false],
+      ['fathima', 'Prepare monthly GST summary', 1, 'high', false],
+      ['fathima', 'Update supplier payment ledger', -3, 'medium', true, -2],
+      ['arun', 'Site visit at Thalassery', -1, 'high', true, -1],
+      ['arun', 'Collect signed delivery note', 0, 'medium', true, 0],
+      ['divya', 'Arrange documents for bank visit', 2, 'low', false],
+      ['divya', 'Update staff contact list', -4, 'low', true, -5],
+      ['manager', 'Review weekly sales report', 0, 'medium', false],
+    ];
+    for (const [who, title, due, priority, done, doneOn] of tasks) {
+      const id = uid();
+      await store.put('tasks', id, {
+        id, title, description: '', assignee: ids[who], due: d(due), priority, extra: {},
+        status: done ? 'done' : 'pending', createdBy: ids.admin, createdAt: nowIso(),
+        completedAt: done ? nowIso() : null, completedDate: done ? d(doneOn) : null,
+      });
+    }
+    for (const who of ['manager', 'suresh', 'fathima', 'arun']) {
+      const date = d(0), id = ids[who] + '_' + date, inAt = who === 'arun' ? '09:52' : '09:1' + (who.length % 9);
+      await store.put('attendance', id, { id, userId: ids[who], date, inAt, outAt: null, late: inAt > '09:30' });
+    }
+    const a = { id: uid(), text: 'Staff meeting on Saturday at 10 AM. Everyone must attend.', createdBy: ids.admin, at: nowIso() };
+    await store.put('announcements', a.id, a);
+  }
+
+  return { handle, seedDemo, DEFAULT_SETTINGS };
+})();
+
+</script>
+<script>
+// Extra interface languages for JC Office Desk. © JC Soft
+const LANGS = [
+  { code: 'ml', label: 'മലയാളം' }, { code: 'en', label: 'English' }, { code: 'hi', label: 'हिन्दी' },
+  { code: 'ta', label: 'தமிழ்' }, { code: 'kn', label: 'ಕನ್ನಡ' }, { code: 'te', label: 'తెలుగు' },
+];
+const EXTRA_LANGS = {
+  hi: {
+    dashboard:'डैशबोर्ड', tasks:'कार्य', attendance:'उपस्थिति', announcements:'सूचनाएँ', reports:'रिपोर्ट', staff:'कर्मचारी', settings:'सेटिंग्स',
+    logout:'लॉग आउट', login:'लॉग इन', username:'यूज़रनेम', password:'पासवर्ड', loginTitle:'अपने खाते में लॉग इन करें',
+    demoMode:'डेमो मोड — यह जानकारी केवल इसी ब्राउज़र में सहेजी जाती है।', resetDemo:'डेमो रीसेट करें',
+    setupTitle:'नई कंपनी सेट करें', setupSub:'कंपनी का नाम और मुख्य एडमिन खाता दर्ज करें।', companyName:'कंपनी का नाम', yourName:'आपका नाम',
+    createCompany:'कंपनी सेट करें', or:'या', seedDemo:'सैंपल कंपनी के साथ डेमो देखें', demoLogins:'डेमो लॉग इन: admin / manager / suresh — पासवर्ड: demo123',
+    hello:'नमस्ते', pending:'बाकी', done:'पूरा हुआ', overdue:'समय सीमा पार', doneToday:'आज पूरे हुए', presentToday:'आज उपस्थित',
+    myTasks:'मेरे कार्य', myRank:'मेरी रैंक', perfIndex:'प्रदर्शन सूचकांक', performance:'कर्मचारियों का प्रदर्शन', recentUpdates:'हाल के अपडेट',
+    today:'आज', week:'इस सप्ताह', month:'इस महीने', year:'इस वर्ष', all:'कुल', rank:'रैंक', name:'नाम', total:'कुल कार्य', onTime:'समय पर पूरे', late:'देर से पूरे',
+    newTask:'नया कार्य', editTask:'कार्य संपादित करें', title:'कार्य का नाम', description:'विवरण', assignTo:'किसे सौंपें', due:'अंतिम तिथि', priority:'प्राथमिकता',
+    high:'उच्च', medium:'मध्यम', low:'निम्न', markDone:'पूरा हुआ', reopen:'फिर से खोलें', addUpdate:'अपडेट लिखें...', send:'भेजें',
+    edit:'संपादित करें', del:'हटाएँ', save:'सहेजें', cancel:'रद्द करें', search:'खोजें...', allStaff:'सभी कर्मचारी', allStatus:'सभी कार्य',
+    noTasks:'कोई कार्य नहीं', confirmDel:'क्या इसे हटाना है?', assignedBy:'सौंपने वाले', completedOn:'पूरा होने की तिथि',
+    checkIn:'चेक-इन', checkOut:'चेक-आउट', inTime:'आने का समय', outTime:'जाने का समय', date:'तिथि', status:'स्थिति', present:'उपस्थित', absent:'अनुपस्थित', lateMark:'देर से',
+    checkedInAt:'चेक-इन का समय', notCheckedIn:'आपने आज अभी तक चेक-इन नहीं किया है', dayDone:'आज की उपस्थिति पूरी हुई', myAttendance:'मेरी उपस्थिति',
+    newAnn:'नई सूचना लिखें...', post:'प्रकाशित करें', noAnn:'कोई सूचना नहीं',
+    summary:'सारांश', byDept:'विभाग के अनुसार', department:'विभाग', designation:'पद', exportCsv:'Excel में निकालें (CSV)', completionRate:'पूर्णता दर',
+    addStaff:'कर्मचारी जोड़ें', editStaff:'कर्मचारी की जानकारी संपादित करें', phone:'फ़ोन', role:'अधिकार', active:'सक्रिय', inactive:'निष्क्रिय',
+    roleAdmin:'एडमिन', roleManager:'मैनेजर', roleStaff:'स्टाफ़', pwKeep:'बदलना हो तभी नया पासवर्ड दर्ज करें', deactivate:'निष्क्रिय करें',
+    companySection:'कंपनी की जानकारी', tagline:'टैगलाइन', logo:'लोगो', removeLogo:'लोगो हटाएँ', primaryColor:'मुख्य रंग', accentColor:'दूसरा रंग',
+    defaultLang:'मुख्य भाषा', workStart:'काम शुरू होने का समय', modulesSection:'उपयोग किए जाने वाले भाग', listsSection:'सूचियाँ', onePerLine:'हर पंक्ति में एक',
+    designations:'पद', departments:'विभाग', taskFields:'कार्य में जोड़ी जाने वाली अतिरिक्त जानकारी (जैसे: ग्राहक, स्थान)', poweredBy:'"Powered by JC Soft" दिखाएँ',
+    saved:'सहेजा गया', changePw:'पासवर्ड बदलें', oldPw:'वर्तमान पासवर्ड', newPw:'नया पासवर्ड', myAccount:'मेरा खाता',
+    language:'भाषा', enabledLangs:'कर्मचारियों के लिए उपलब्ध भाषाएँ',
+    e_bad_login:'यूज़रनेम या पासवर्ड गलत है।', e_missing_fields:'कृपया सभी आवश्यक जानकारी भरें।', e_bad_username:'यूज़रनेम में केवल अंग्रेज़ी के छोटे अक्षर और अंक हों (कम से कम 3)।',
+    e_short_password:'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।', e_username_taken:'यह यूज़रनेम पहले से उपयोग में है।', e_forbidden:'आपको इसकी अनुमति नहीं है।',
+    e_unauthorized:'कृपया फिर से लॉग इन करें।', e_not_found:'जानकारी नहीं मिली।', e_already_in:'आज पहले ही चेक-इन हो चुका है।', e_not_in:'पहले चेक-इन करें।',
+    e_already_out:'आज पहले ही चेक-आउट हो चुका है।', e_bad_password:'वर्तमान पासवर्ड गलत है।', e_cannot_change_self:'आप अपना अधिकार नहीं बदल सकते और न ही अपना खाता निष्क्रिय कर सकते हैं।',
+    setupCode:'सेटअप कोड', e_bad_code:'सेटअप कोड गलत है।', e_too_many:'कई बार गलत पासवर्ड डाला गया। 15 मिनट बाद फिर कोशिश करें।',
+    e_already_setup:'कंपनी पहले ही सेट हो चुकी है।', e_server_error:'कोई त्रुटि हुई। कृपया फिर से प्रयास करें।', e_network:'कृपया इंटरनेट कनेक्शन जाँचें।',
+  },
+  ta: {
+    dashboard:'டாஷ்போர்டு', tasks:'பணிகள்', attendance:'வருகைப் பதிவு', announcements:'அறிவிப்புகள்', reports:'அறிக்கைகள்', staff:'ஊழியர்கள்', settings:'அமைப்புகள்',
+    logout:'வெளியேறு', login:'உள்நுழை', username:'பயனர்பெயர்', password:'கடவுச்சொல்', loginTitle:'உங்கள் கணக்கில் உள்நுழையவும்',
+    demoMode:'டெமோ பயன்முறை — இந்தத் தகவல்கள் இந்த உலாவியில் மட்டுமே சேமிக்கப்படுகின்றன.', resetDemo:'டெமோவை மீட்டமை',
+    setupTitle:'புதிய நிறுவனத்தை அமைக்கவும்', setupSub:'நிறுவனத்தின் பெயரையும் முதன்மை நிர்வாகி கணக்கையும் உள்ளிடவும்.', companyName:'நிறுவனத்தின் பெயர்', yourName:'உங்கள் பெயர்',
+    createCompany:'நிறுவனத்தை அமை', or:'அல்லது', seedDemo:'மாதிரி நிறுவனத்துடன் டெமோவைப் பார்க்கவும்', demoLogins:'டெமோ உள்நுழைவு: admin / manager / suresh — கடவுச்சொல்: demo123',
+    hello:'வணக்கம்', pending:'நிலுவையில்', done:'முடிந்தது', overdue:'காலக்கெடு கடந்தது', doneToday:'இன்று முடிந்தவை', presentToday:'இன்று வந்தவர்கள்',
+    myTasks:'என் பணிகள்', myRank:'என் தரவரிசை', perfIndex:'செயல்திறன் குறியீடு', performance:'ஊழியர்களின் செயல்திறன்', recentUpdates:'சமீபத்திய புதுப்பிப்புகள்',
+    today:'இன்று', week:'இந்த வாரம்', month:'இந்த மாதம்', year:'இந்த ஆண்டு', all:'மொத்தம்', rank:'தரவரிசை', name:'பெயர்', total:'மொத்தப் பணிகள்', onTime:'நேரத்தில் முடித்தவை', late:'தாமதமாக முடித்தவை',
+    newTask:'புதிய பணி', editTask:'பணியைத் திருத்து', title:'பணியின் பெயர்', description:'விவரம்', assignTo:'யாருக்கு ஒதுக்க வேண்டும்', due:'கடைசி தேதி', priority:'முன்னுரிமை',
+    high:'அதிகம்', medium:'நடுத்தரம்', low:'குறைவு', markDone:'முடிந்தது', reopen:'மீண்டும் திற', addUpdate:'புதுப்பிப்பை எழுதவும்...', send:'அனுப்பு',
+    edit:'திருத்து', del:'நீக்கு', save:'சேமி', cancel:'ரத்துசெய்', search:'தேடு...', allStaff:'அனைத்து ஊழியர்களும்', allStatus:'அனைத்துப் பணிகளும்',
+    noTasks:'பணிகள் எதுவும் இல்லை', confirmDel:'இதை நீக்க வேண்டுமா?', assignedBy:'ஒதுக்கியவர்', completedOn:'முடிந்த தேதி',
+    checkIn:'செக்-இன்', checkOut:'செக்-அவுட்', inTime:'வந்த நேரம்', outTime:'சென்ற நேரம்', date:'தேதி', status:'நிலை', present:'வருகை', absent:'வரவில்லை', lateMark:'தாமதம்',
+    checkedInAt:'செக்-இன் செய்த நேரம்', notCheckedIn:'இன்று இன்னும் செக்-இன் செய்யவில்லை', dayDone:'இன்றைய வருகைப் பதிவு முடிந்தது', myAttendance:'என் வருகைப் பதிவு',
+    newAnn:'புதிய அறிவிப்பை எழுதவும்...', post:'வெளியிடு', noAnn:'அறிவிப்புகள் எதுவும் இல்லை',
+    summary:'சுருக்கம்', byDept:'துறை வாரியாக', department:'துறை', designation:'பதவி', exportCsv:'Excel-க்கு எடு (CSV)', completionRate:'நிறைவு விகிதம்',
+    addStaff:'ஊழியரைச் சேர்', editStaff:'ஊழியர் விவரங்களைத் திருத்து', phone:'தொலைபேசி', role:'அனுமதி நிலை', active:'செயலில்', inactive:'செயலற்றது',
+    roleAdmin:'நிர்வாகி', roleManager:'மேலாளர்', roleStaff:'ஊழியர்', pwKeep:'மாற்ற வேண்டுமெனில் மட்டும் புதிய கடவுச்சொல்லை உள்ளிடவும்', deactivate:'செயலிழக்கச் செய்',
+    companySection:'நிறுவன விவரங்கள்', tagline:'டேக்லைன்', logo:'லோகோ', removeLogo:'லோகோவை நீக்கு', primaryColor:'முதன்மை நிறம்', accentColor:'இரண்டாம் நிறம்',
+    defaultLang:'முதன்மை மொழி', workStart:'வேலை தொடங்கும் நேரம்', modulesSection:'பயன்படுத்தும் பகுதிகள்', listsSection:'பட்டியல்கள்', onePerLine:'ஒவ்வொரு வரியிலும் ஒன்று',
+    designations:'பதவிகள்', departments:'துறைகள்', taskFields:'பணியில் சேர்க்க வேண்டிய கூடுதல் விவரங்கள் (எ.கா: வாடிக்கையாளர், இடம்)', poweredBy:'"Powered by JC Soft" காட்டு',
+    saved:'சேமிக்கப்பட்டது', changePw:'கடவுச்சொல்லை மாற்று', oldPw:'தற்போதைய கடவுச்சொல்', newPw:'புதிய கடவுச்சொல்', myAccount:'என் கணக்கு',
+    language:'மொழி', enabledLangs:'ஊழியர்களுக்குக் கிடைக்கும் மொழிகள்',
+    e_bad_login:'பயனர்பெயர் அல்லது கடவுச்சொல் தவறு.', e_missing_fields:'தேவையான அனைத்து விவரங்களையும் நிரப்பவும்.', e_bad_username:'பயனர்பெயரில் ஆங்கிலச் சிற்றெழுத்துகளும் எண்களும் மட்டுமே இருக்க வேண்டும் (குறைந்தது 3).',
+    e_short_password:'கடவுச்சொல்லில் குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்.', e_username_taken:'இந்தப் பயனர்பெயர் ஏற்கெனவே பயன்பாட்டில் உள்ளது.', e_forbidden:'இதற்கு உங்களுக்கு அனுமதி இல்லை.',
+    e_unauthorized:'மீண்டும் உள்நுழையவும்.', e_not_found:'தகவல் கிடைக்கவில்லை.', e_already_in:'இன்று ஏற்கெனவே செக்-இன் செய்துவிட்டீர்கள்.', e_not_in:'முதலில் செக்-இன் செய்யவும்.',
+    e_already_out:'இன்று ஏற்கெனவே செக்-அவுட் செய்துவிட்டீர்கள்.', e_bad_password:'தற்போதைய கடவுச்சொல் தவறு.', e_cannot_change_self:'உங்கள் சொந்த அனுமதி நிலையை மாற்றவோ கணக்கைச் செயலிழக்கச் செய்யவோ முடியாது.',
+    setupCode:'அமைவுக் குறியீடு', e_bad_code:'அமைவுக் குறியீடு தவறு.', e_too_many:'தவறான கடவுச்சொல் பலமுறை உள்ளிடப்பட்டது. 15 நிமிடங்களுக்குப் பிறகு முயற்சிக்கவும்.',
+    e_already_setup:'நிறுவனம் ஏற்கெனவே அமைக்கப்பட்டுள்ளது.', e_server_error:'பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.', e_network:'இணைய இணைப்பைச் சரிபார்க்கவும்.',
+  },
+  kn: {
+    dashboard:'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', tasks:'ಕೆಲಸಗಳು', attendance:'ಹಾಜರಾತಿ', announcements:'ಪ್ರಕಟಣೆಗಳು', reports:'ವರದಿಗಳು', staff:'ಸಿಬ್ಬಂದಿ', settings:'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
+    logout:'ಲಾಗ್ ಔಟ್', login:'ಲಾಗ್ ಇನ್', username:'ಬಳಕೆದಾರ ಹೆಸರು', password:'ಪಾಸ್‌ವರ್ಡ್', loginTitle:'ನಿಮ್ಮ ಖಾತೆಗೆ ಲಾಗ್ ಇನ್ ಮಾಡಿ',
+    demoMode:'ಡೆಮೊ ಮೋಡ್ — ಈ ಮಾಹಿತಿಯನ್ನು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ.', resetDemo:'ಡೆಮೊ ಮರುಹೊಂದಿಸಿ',
+    setupTitle:'ಹೊಸ ಕಂಪನಿಯನ್ನು ಸಿದ್ಧಪಡಿಸಿ', setupSub:'ಕಂಪನಿಯ ಹೆಸರು ಮತ್ತು ಮುಖ್ಯ ಅಡ್ಮಿನ್ ಖಾತೆಯನ್ನು ನಮೂದಿಸಿ.', companyName:'ಕಂಪನಿಯ ಹೆಸರು', yourName:'ನಿಮ್ಮ ಹೆಸರು',
+    createCompany:'ಕಂಪನಿಯನ್ನು ಸಿದ್ಧಪಡಿಸಿ', or:'ಅಥವಾ', seedDemo:'ಮಾದರಿ ಕಂಪನಿಯೊಂದಿಗೆ ಡೆಮೊ ನೋಡಿ', demoLogins:'ಡೆಮೊ ಲಾಗ್ ಇನ್: admin / manager / suresh — ಪಾಸ್‌ವರ್ಡ್: demo123',
+    hello:'ನಮಸ್ಕಾರ', pending:'ಬಾಕಿ', done:'ಪೂರ್ಣಗೊಂಡಿದೆ', overdue:'ಗಡುವು ಮೀರಿದೆ', doneToday:'ಇಂದು ಪೂರ್ಣಗೊಂಡವು', presentToday:'ಇಂದು ಹಾಜರಾದವರು',
+    myTasks:'ನನ್ನ ಕೆಲಸಗಳು', myRank:'ನನ್ನ ಶ್ರೇಣಿ', perfIndex:'ಕಾರ್ಯಕ್ಷಮತೆ ಸೂಚ್ಯಂಕ', performance:'ಸಿಬ್ಬಂದಿಯ ಕಾರ್ಯಕ್ಷಮತೆ', recentUpdates:'ಇತ್ತೀಚಿನ ಅಪ್‌ಡೇಟ್‌ಗಳು',
+    today:'ಇಂದು', week:'ಈ ವಾರ', month:'ಈ ತಿಂಗಳು', year:'ಈ ವರ್ಷ', all:'ಒಟ್ಟು', rank:'ಶ್ರೇಣಿ', name:'ಹೆಸರು', total:'ಒಟ್ಟು ಕೆಲಸಗಳು', onTime:'ಸಮಯಕ್ಕೆ ಮುಗಿದವು', late:'ತಡವಾಗಿ ಮುಗಿದವು',
+    newTask:'ಹೊಸ ಕೆಲಸ', editTask:'ಕೆಲಸವನ್ನು ತಿದ್ದಿ', title:'ಕೆಲಸದ ಹೆಸರು', description:'ವಿವರಣೆ', assignTo:'ಯಾರಿಗೆ ನೀಡಬೇಕು', due:'ಕೊನೆಯ ದಿನಾಂಕ', priority:'ಆದ್ಯತೆ',
+    high:'ಹೆಚ್ಚು', medium:'ಮಧ್ಯಮ', low:'ಕಡಿಮೆ', markDone:'ಪೂರ್ಣಗೊಂಡಿದೆ', reopen:'ಮತ್ತೆ ತೆರೆಯಿರಿ', addUpdate:'ಅಪ್‌ಡೇಟ್ ಬರೆಯಿರಿ...', send:'ಕಳುಹಿಸಿ',
+    edit:'ತಿದ್ದಿ', del:'ಅಳಿಸಿ', save:'ಉಳಿಸಿ', cancel:'ರದ್ದುಮಾಡಿ', search:'ಹುಡುಕಿ...', allStaff:'ಎಲ್ಲಾ ಸಿಬ್ಬಂದಿ', allStatus:'ಎಲ್ಲಾ ಕೆಲಸಗಳು',
+    noTasks:'ಯಾವುದೇ ಕೆಲಸಗಳಿಲ್ಲ', confirmDel:'ಇದನ್ನು ಅಳಿಸಬೇಕೇ?', assignedBy:'ನೀಡಿದವರು', completedOn:'ಪೂರ್ಣಗೊಂಡ ದಿನಾಂಕ',
+    checkIn:'ಚೆಕ್-ಇನ್', checkOut:'ಚೆಕ್-ಔಟ್', inTime:'ಬಂದ ಸಮಯ', outTime:'ಹೋದ ಸಮಯ', date:'ದಿನಾಂಕ', status:'ಸ್ಥಿತಿ', present:'ಹಾಜರು', absent:'ಗೈರುಹಾಜರು', lateMark:'ತಡ',
+    checkedInAt:'ಚೆಕ್-ಇನ್ ಮಾಡಿದ ಸಮಯ', notCheckedIn:'ಇಂದು ಇನ್ನೂ ಚೆಕ್-ಇನ್ ಮಾಡಿಲ್ಲ', dayDone:'ಇಂದಿನ ಹಾಜರಾತಿ ಪೂರ್ಣಗೊಂಡಿದೆ', myAttendance:'ನನ್ನ ಹಾಜರಾತಿ',
+    newAnn:'ಹೊಸ ಪ್ರಕಟಣೆ ಬರೆಯಿರಿ...', post:'ಪ್ರಕಟಿಸಿ', noAnn:'ಯಾವುದೇ ಪ್ರಕಟಣೆಗಳಿಲ್ಲ',
+    summary:'ಸಾರಾಂಶ', byDept:'ವಿಭಾಗವಾರು', department:'ವಿಭಾಗ', designation:'ಹುದ್ದೆ', exportCsv:'Excel-ಗೆ ತೆಗೆಯಿರಿ (CSV)', completionRate:'ಪೂರ್ಣಗೊಳಿಸುವಿಕೆ ದರ',
+    addStaff:'ಸಿಬ್ಬಂದಿಯನ್ನು ಸೇರಿಸಿ', editStaff:'ಸಿಬ್ಬಂದಿ ವಿವರಗಳನ್ನು ತಿದ್ದಿ', phone:'ಫೋನ್', role:'ಅಧಿಕಾರ', active:'ಸಕ್ರಿಯ', inactive:'ನಿಷ್ಕ್ರಿಯ',
+    roleAdmin:'ಅಡ್ಮಿನ್', roleManager:'ಮ್ಯಾನೇಜರ್', roleStaff:'ಸಿಬ್ಬಂದಿ', pwKeep:'ಬದಲಾಯಿಸಬೇಕಿದ್ದರೆ ಮಾತ್ರ ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ', deactivate:'ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ',
+    companySection:'ಕಂಪನಿಯ ವಿವರಗಳು', tagline:'ಟ್ಯಾಗ್‌ಲೈನ್', logo:'ಲೋಗೋ', removeLogo:'ಲೋಗೋ ತೆಗೆದುಹಾಕಿ', primaryColor:'ಮುಖ್ಯ ಬಣ್ಣ', accentColor:'ಎರಡನೇ ಬಣ್ಣ',
+    defaultLang:'ಮುಖ್ಯ ಭಾಷೆ', workStart:'ಕೆಲಸ ಆರಂಭವಾಗುವ ಸಮಯ', modulesSection:'ಬಳಸುವ ಭಾಗಗಳು', listsSection:'ಪಟ್ಟಿಗಳು', onePerLine:'ಪ್ರತಿ ಸಾಲಿನಲ್ಲಿ ಒಂದು',
+    designations:'ಹುದ್ದೆಗಳು', departments:'ವಿಭಾಗಗಳು', taskFields:'ಕೆಲಸಕ್ಕೆ ಸೇರಿಸಬೇಕಾದ ಹೆಚ್ಚುವರಿ ವಿವರಗಳು (ಉದಾ: ಗ್ರಾಹಕ, ಸ್ಥಳ)', poweredBy:'"Powered by JC Soft" ತೋರಿಸಿ',
+    saved:'ಉಳಿಸಲಾಗಿದೆ', changePw:'ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ', oldPw:'ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್', newPw:'ಹೊಸ ಪಾಸ್‌ವರ್ಡ್', myAccount:'ನನ್ನ ಖಾತೆ',
+    language:'ಭಾಷೆ', enabledLangs:'ಸಿಬ್ಬಂದಿಗೆ ಲಭ್ಯವಿರುವ ಭಾಷೆಗಳು',
+    e_bad_login:'ಬಳಕೆದಾರ ಹೆಸರು ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ.', e_missing_fields:'ಅಗತ್ಯವಿರುವ ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.', e_bad_username:'ಬಳಕೆದಾರ ಹೆಸರಿನಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ಸಣ್ಣ ಅಕ್ಷರಗಳು ಮತ್ತು ಅಂಕಿಗಳು ಮಾತ್ರ ಇರಬೇಕು (ಕನಿಷ್ಠ 3).',
+    e_short_password:'ಪಾಸ್‌ವರ್ಡ್‌ನಲ್ಲಿ ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳಿರಬೇಕು.', e_username_taken:'ಈ ಬಳಕೆದಾರ ಹೆಸರು ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ.', e_forbidden:'ಇದಕ್ಕೆ ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ.',
+    e_unauthorized:'ದಯವಿಟ್ಟು ಮತ್ತೆ ಲಾಗ್ ಇನ್ ಮಾಡಿ.', e_not_found:'ಮಾಹಿತಿ ಸಿಗಲಿಲ್ಲ.', e_already_in:'ಇಂದು ಈಗಾಗಲೇ ಚೆಕ್-ಇನ್ ಮಾಡಲಾಗಿದೆ.', e_not_in:'ಮೊದಲು ಚೆಕ್-ಇನ್ ಮಾಡಿ.',
+    e_already_out:'ಇಂದು ಈಗಾಗಲೇ ಚೆಕ್-ಔಟ್ ಮಾಡಲಾಗಿದೆ.', e_bad_password:'ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ.', e_cannot_change_self:'ನಿಮ್ಮ ಸ್ವಂತ ಅಧಿಕಾರವನ್ನು ಬದಲಾಯಿಸಲು ಅಥವಾ ಖಾತೆಯನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.',
+    setupCode:'ಸೆಟಪ್ ಕೋಡ್', e_bad_code:'ಸೆಟಪ್ ಕೋಡ್ ತಪ್ಪಾಗಿದೆ.', e_too_many:'ಹಲವು ಬಾರಿ ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಲಾಗಿದೆ. 15 ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    e_already_setup:'ಕಂಪನಿಯನ್ನು ಈಗಾಗಲೇ ಸಿದ್ಧಪಡಿಸಲಾಗಿದೆ.', e_server_error:'ದೋಷ ಸಂಭವಿಸಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.', e_network:'ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.',
+  },
+  te: {
+    dashboard:'డాష్‌బోర్డ్', tasks:'పనులు', attendance:'హాజరు', announcements:'ప్రకటనలు', reports:'నివేదికలు', staff:'సిబ్బంది', settings:'సెట్టింగ్‌లు',
+    logout:'లాగ్ అవుట్', login:'లాగిన్', username:'యూజర్‌నేమ్', password:'పాస్‌వర్డ్', loginTitle:'మీ ఖాతాలోకి లాగిన్ అవ్వండి',
+    demoMode:'డెమో మోడ్ — ఈ సమాచారం ఈ బ్రౌజర్‌లో మాత్రమే భద్రపరచబడుతుంది.', resetDemo:'డెమోను రీసెట్ చేయండి',
+    setupTitle:'కొత్త కంపెనీని సెటప్ చేయండి', setupSub:'కంపెనీ పేరు మరియు ప్రధాన అడ్మిన్ ఖాతాను నమోదు చేయండి.', companyName:'కంపెనీ పేరు', yourName:'మీ పేరు',
+    createCompany:'కంపెనీని సెటప్ చేయండి', or:'లేదా', seedDemo:'నమూనా కంపెనీతో డెమో చూడండి', demoLogins:'డెమో లాగిన్: admin / manager / suresh — పాస్‌వర్డ్: demo123',
+    hello:'నమస్కారం', pending:'పెండింగ్', done:'పూర్తయింది', overdue:'గడువు దాటింది', doneToday:'ఈరోజు పూర్తయినవి', presentToday:'ఈరోజు హాజరైనవారు',
+    myTasks:'నా పనులు', myRank:'నా ర్యాంక్', perfIndex:'పనితీరు సూచిక', performance:'సిబ్బంది పనితీరు', recentUpdates:'ఇటీవలి అప్‌డేట్‌లు',
+    today:'ఈరోజు', week:'ఈ వారం', month:'ఈ నెల', year:'ఈ సంవత్సరం', all:'మొత్తం', rank:'ర్యాంక్', name:'పేరు', total:'మొత్తం పనులు', onTime:'సమయానికి పూర్తి', late:'ఆలస్యంగా పూర్తి',
+    newTask:'కొత్త పని', editTask:'పనిని సవరించండి', title:'పని పేరు', description:'వివరణ', assignTo:'ఎవరికి కేటాయించాలి', due:'చివరి తేదీ', priority:'ప్రాధాన్యం',
+    high:'అధికం', medium:'మధ్యస్థం', low:'తక్కువ', markDone:'పూర్తయింది', reopen:'మళ్ళీ తెరవండి', addUpdate:'అప్‌డేట్ రాయండి...', send:'పంపండి',
+    edit:'సవరించండి', del:'తొలగించండి', save:'సేవ్ చేయండి', cancel:'రద్దు చేయండి', search:'వెతకండి...', allStaff:'సిబ్బంది అందరూ', allStatus:'అన్ని పనులు',
+    noTasks:'పనులు ఏవీ లేవు', confirmDel:'దీన్ని తొలగించాలా?', assignedBy:'కేటాయించినవారు', completedOn:'పూర్తయిన తేదీ',
+    checkIn:'చెక్-ఇన్', checkOut:'చెక్-అవుట్', inTime:'వచ్చిన సమయం', outTime:'వెళ్ళిన సమయం', date:'తేదీ', status:'స్థితి', present:'హాజరు', absent:'గైర్హాజరు', lateMark:'ఆలస్యం',
+    checkedInAt:'చెక్-ఇన్ చేసిన సమయం', notCheckedIn:'ఈరోజు ఇంకా చెక్-ఇన్ చేయలేదు', dayDone:'ఈరోజు హాజరు పూర్తయింది', myAttendance:'నా హాజరు',
+    newAnn:'కొత్త ప్రకటన రాయండి...', post:'ప్రచురించండి', noAnn:'ప్రకటనలు ఏవీ లేవు',
+    summary:'సారాంశం', byDept:'విభాగాల వారీగా', department:'విభాగం', designation:'హోదా', exportCsv:'Excel-కు ఎగుమతి చేయండి (CSV)', completionRate:'పూర్తి రేటు',
+    addStaff:'సిబ్బందిని జోడించండి', editStaff:'సిబ్బంది వివరాలను సవరించండి', phone:'ఫోన్', role:'అధికారం', active:'సక్రియం', inactive:'నిష్క్రియం',
+    roleAdmin:'అడ్మిన్', roleManager:'మేనేజర్', roleStaff:'సిబ్బంది', pwKeep:'మార్చాలనుకుంటేనే కొత్త పాస్‌వర్డ్ నమోదు చేయండి', deactivate:'నిష్క్రియం చేయండి',
+    companySection:'కంపెనీ వివరాలు', tagline:'ట్యాగ్‌లైన్', logo:'లోగో', removeLogo:'లోగోను తొలగించండి', primaryColor:'ప్రధాన రంగు', accentColor:'రెండవ రంగు',
+    defaultLang:'ప్రధాన భాష', workStart:'పని ప్రారంభ సమయం', modulesSection:'ఉపయోగించే విభాగాలు', listsSection:'జాబితాలు', onePerLine:'ప్రతి పంక్తిలో ఒకటి',
+    designations:'హోదాలు', departments:'విభాగాలు', taskFields:'పనిలో చేర్చాల్సిన అదనపు వివరాలు (ఉదా: కస్టమర్, ప్రదేశం)', poweredBy:'"Powered by JC Soft" చూపించు',
+    saved:'సేవ్ అయింది', changePw:'పాస్‌వర్డ్ మార్చండి', oldPw:'ప్రస్తుత పాస్‌వర్డ్', newPw:'కొత్త పాస్‌వర్డ్', myAccount:'నా ఖాతా',
+    language:'భాష', enabledLangs:'సిబ్బందికి అందుబాటులో ఉన్న భాషలు',
+    e_bad_login:'యూజర్‌నేమ్ లేదా పాస్‌వర్డ్ తప్పు.', e_missing_fields:'అవసరమైన అన్ని వివరాలను నింపండి.', e_bad_username:'యూజర్‌నేమ్‌లో ఇంగ్లీష్ చిన్న అక్షరాలు మరియు అంకెలు మాత్రమే ఉండాలి (కనీసం 3).',
+    e_short_password:'పాస్‌వర్డ్‌లో కనీసం 6 అక్షరాలు ఉండాలి.', e_username_taken:'ఈ యూజర్‌నేమ్ ఇప్పటికే వాడుకలో ఉంది.', e_forbidden:'దీనికి మీకు అనుమతి లేదు.',
+    e_unauthorized:'దయచేసి మళ్ళీ లాగిన్ అవ్వండి.', e_not_found:'సమాచారం కనుగొనబడలేదు.', e_already_in:'ఈరోజు ఇప్పటికే చెక్-ఇన్ చేశారు.', e_not_in:'ముందుగా చెక్-ఇన్ చేయండి.',
+    e_already_out:'ఈరోజు ఇప్పటికే చెక్-అవుట్ చేశారు.', e_bad_password:'ప్రస్తుత పాస్‌వర్డ్ తప్పు.', e_cannot_change_self:'మీ స్వంత అధికారాన్ని మార్చలేరు, మీ ఖాతాను నిష్క్రియం చేయలేరు.',
+    setupCode:'సెటప్ కోడ్', e_bad_code:'సెటప్ కోడ్ తప్పు.', e_too_many:'తప్పు పాస్‌వర్డ్ చాలాసార్లు ఇచ్చారు. 15 నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.',
+    e_already_setup:'కంపెనీ ఇప్పటికే సెటప్ చేయబడింది.', e_server_error:'లోపం జరిగింది. దయచేసి మళ్ళీ ప్రయత్నించండి.', e_network:'ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి.',
+  },
+};
+
+</script>
+<script>
+// ===== JC Office Desk — app (© JC Soft) =====
+const T = {
+  ml: {
+    dashboard:'ഡാഷ്ബോർഡ്', tasks:'ജോലികൾ', attendance:'ഹാജർ', announcements:'അറിയിപ്പുകൾ', reports:'റിപ്പോർട്ടുകൾ', staff:'ജീവനക്കാർ', settings:'സെറ്റിങ്സ്',
+    logout:'ലോഗ് ഔട്ട്', login:'ലോഗിൻ', username:'യൂസർനെയിം', password:'പാസ്‌വേഡ്', loginTitle:'നിങ്ങളുടെ അക്കൗണ്ടിൽ പ്രവേശിക്കുക',
+    demoMode:'ഡെമോ മോഡ് — ഈ വിവരങ്ങൾ ഈ ബ്രൗസറിൽ മാത്രമേ സൂക്ഷിക്കുന്നുള്ളൂ.', resetDemo:'ഡെമോ പുനഃസജ്ജമാക്കുക',
+    setupTitle:'പുതിയ കമ്പനി സജ്ജമാക്കുക', setupSub:'കമ്പനിയുടെ പേരും പ്രധാന അഡ്മിൻ അക്കൗണ്ടും നൽകുക.', companyName:'കമ്പനിയുടെ പേര്', yourName:'നിങ്ങളുടെ പേര്',
+    createCompany:'കമ്പനി സജ്ജമാക്കുക', or:'അല്ലെങ്കിൽ', seedDemo:'സാമ്പിൾ കമ്പനി ഉപയോഗിച്ച് ഡെമോ കാണുക', demoLogins:'ഡെമോ ലോഗിൻ: admin / manager / suresh — പാസ്‌വേഡ്: demo123',
+    hello:'നമസ്കാരം', pending:'ബാക്കിയുള്ളത്', done:'പൂർത്തിയായി', overdue:'സമയം കഴിഞ്ഞത്', doneToday:'ഇന്ന് പൂർത്തിയാക്കിയത്', presentToday:'ഇന്ന് ഹാജരായവർ',
+    myTasks:'എന്റെ ജോലികൾ', myRank:'എന്റെ റാങ്ക്', perfIndex:'പ്രകടന സൂചിക', performance:'ജീവനക്കാരുടെ പ്രകടനം', recentUpdates:'പുതിയ അപ്‌ഡേറ്റുകൾ',
+    today:'ഇന്ന്', week:'ഈ ആഴ്ച', month:'ഈ മാസം', year:'ഈ വർഷം', all:'ആകെ', rank:'റാങ്ക്', name:'പേര്', total:'ആകെ ജോലികൾ', onTime:'സമയത്ത് തീർത്തത്', late:'വൈകി തീർത്തത്',
+    newTask:'പുതിയ ജോലി', editTask:'ജോലി തിരുത്തുക', title:'ജോലിയുടെ പേര്', description:'വിവരണം', assignTo:'ആർക്ക് നൽകണം', due:'അവസാന തീയതി', priority:'മുൻഗണന',
+    high:'ഉയർന്നത്', medium:'ഇടത്തരം', low:'കുറഞ്ഞത്', markDone:'പൂർത്തിയാക്കി', reopen:'വീണ്ടും തുറക്കുക', addUpdate:'അപ്‌ഡേറ്റ് എഴുതുക...', send:'അയയ്ക്കുക',
+    edit:'തിരുത്തുക', del:'ഇല്ലാതാക്കുക', save:'സേവ് ചെയ്യുക', cancel:'റദ്ദാക്കുക', search:'തിരയുക...', allStaff:'എല്ലാ ജീവനക്കാരും', allStatus:'എല്ലാ ജോലികളും',
+    noTasks:'ജോലികളൊന്നുമില്ല', confirmDel:'ഇത് ഇല്ലാതാക്കണോ?', assignedBy:'നൽകിയത്', completedOn:'പൂർത്തിയാക്കിയ തീയതി',
+    checkIn:'ചെക്ക്-ഇൻ', checkOut:'ചെക്ക്-ഔട്ട്', inTime:'വന്ന സമയം', outTime:'പോയ സമയം', date:'തീയതി', status:'നില', present:'ഹാജർ', absent:'ഹാജരില്ല', lateMark:'വൈകി',
+    checkedInAt:'ചെക്ക്-ഇൻ ചെയ്ത സമയം', notCheckedIn:'ഇന്ന് ഇതുവരെ ചെക്ക്-ഇൻ ചെയ്തിട്ടില്ല', dayDone:'ഇന്നത്തെ ഹാജർ പൂർത്തിയായി', myAttendance:'എന്റെ ഹാജർ',
+    newAnn:'പുതിയ അറിയിപ്പ് എഴുതുക...', post:'പ്രസിദ്ധീകരിക്കുക', noAnn:'അറിയിപ്പുകളൊന്നുമില്ല',
+    summary:'സംഗ്രഹം', byDept:'വിഭാഗം തിരിച്ച്', department:'വിഭാഗം', designation:'തസ്തിക', exportCsv:'Excel-ലേക്ക് (CSV) എടുക്കുക', completionRate:'പൂർത്തീകരണ നിരക്ക്',
+    addStaff:'ജീവനക്കാരെ ചേർക്കുക', editStaff:'ജീവനക്കാരന്റെ വിവരങ്ങൾ തിരുത്തുക', phone:'ഫോൺ', role:'അധികാരം', active:'സജീവം', inactive:'നിർജ്ജീവം',
+    roleAdmin:'അഡ്മിൻ', roleManager:'മാനേജർ', roleStaff:'സ്റ്റാഫ്', pwKeep:'മാറ്റണമെങ്കിൽ മാത്രം പുതിയ പാസ്‌വേഡ് നൽകുക', deactivate:'നിർജ്ജീവമാക്കുക',
+    companySection:'കമ്പനി വിവരങ്ങൾ', tagline:'ടാഗ്‌ലൈൻ', logo:'ലോഗോ', removeLogo:'ലോഗോ നീക്കുക', primaryColor:'പ്രധാന നിറം', accentColor:'രണ്ടാമത്തെ നിറം',
+    defaultLang:'പ്രധാന ഭാഷ', workStart:'ജോലി തുടങ്ങുന്ന സമയം', modulesSection:'ഉപയോഗിക്കേണ്ട ഭാഗങ്ങൾ', listsSection:'പട്ടികകൾ', onePerLine:'ഓരോ വരിയിലും ഒന്ന് വീതം',
+    designations:'തസ്തികകൾ', departments:'വിഭാഗങ്ങൾ', taskFields:'ജോലിയിൽ ചേർക്കേണ്ട അധിക വിവരങ്ങൾ (ഉദാ: കസ്റ്റമർ, സ്ഥലം)', poweredBy:'"Powered by JC Soft" കാണിക്കുക',
+    saved:'സേവ് ചെയ്തു', changePw:'പാസ്‌വേഡ് മാറ്റുക', oldPw:'ഇപ്പോഴത്തെ പാസ്‌വേഡ്', newPw:'പുതിയ പാസ്‌വേഡ്', myAccount:'എന്റെ അക്കൗണ്ട്',
+    e_bad_login:'യൂസർനെയിം അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്.', e_missing_fields:'ആവശ്യമായ എല്ലാ വിവരങ്ങളും നൽകുക.', e_bad_username:'യൂസർനെയിമിൽ ഇംഗ്ലീഷ് ചെറിയക്ഷരങ്ങളും അക്കങ്ങളും മാത്രം (കുറഞ്ഞത് 3 എണ്ണം).',
+    e_short_password:'പാസ്‌വേഡിന് കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ വേണം.', e_username_taken:'ഈ യൂസർനെയിം ഇതിനകം ഉപയോഗത്തിലുണ്ട്.', e_forbidden:'ഇതിനുള്ള അനുമതി നിങ്ങൾക്കില്ല.',
+    e_unauthorized:'വീണ്ടും ലോഗിൻ ചെയ്യുക.', e_not_found:'വിവരം കണ്ടെത്താനായില്ല.', e_already_in:'ഇന്ന് ഇതിനകം ചെക്ക്-ഇൻ ചെയ്തിട്ടുണ്ട്.', e_not_in:'ആദ്യം ചെക്ക്-ഇൻ ചെയ്യുക.',
+    e_already_out:'ഇന്ന് ഇതിനകം ചെക്ക്-ഔട്ട് ചെയ്തിട്ടുണ്ട്.', e_bad_password:'ഇപ്പോഴത്തെ പാസ്‌വേഡ് തെറ്റാണ്.', e_cannot_change_self:'സ്വന്തം അധികാരം മാറ്റാനോ അക്കൗണ്ട് നിർജ്ജീവമാക്കാനോ കഴിയില്ല.',
+    language:'ഭാഷ', enabledLangs:'ജീവനക്കാർക്ക് ലഭ്യമാകേണ്ട ഭാഷകൾ',
+    setupCode:'സെറ്റപ്പ് കോഡ്', e_bad_code:'സെറ്റപ്പ് കോഡ് തെറ്റാണ്.', e_too_many:'തെറ്റായ പാസ്‌വേഡ് പലതവണ നൽകി. 15 മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.',
+    e_already_setup:'കമ്പനി ഇതിനകം സജ്ജമാക്കിയിട്ടുണ്ട്.', e_server_error:'ഒരു പിശക് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.', e_network:'ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക.',
+  },
+  en: {
+    dashboard:'Dashboard', tasks:'Tasks', attendance:'Attendance', announcements:'Announcements', reports:'Reports', staff:'Staff', settings:'Settings',
+    logout:'Log out', login:'Log in', username:'Username', password:'Password', loginTitle:'Sign in to your account',
+    demoMode:'Demo mode — data is stored only in this browser.', resetDemo:'Reset demo',
+    setupTitle:'Set up a new company', setupSub:'Enter the company name and the main admin account.', companyName:'Company name', yourName:'Your name',
+    createCompany:'Set up company', or:'or', seedDemo:'View demo with a sample company', demoLogins:'Demo logins: admin / manager / suresh — password: demo123',
+    hello:'Hello', pending:'Pending', done:'Completed', overdue:'Overdue', doneToday:'Completed today', presentToday:'Present today',
+    myTasks:'My tasks', myRank:'My rank', perfIndex:'Performance index', performance:'Staff performance', recentUpdates:'Recent updates',
+    today:'Today', week:'This week', month:'This month', year:'This year', all:'All time', rank:'Rank', name:'Name', total:'Total tasks', onTime:'On time', late:'Late',
+    newTask:'New task', editTask:'Edit task', title:'Task title', description:'Description', assignTo:'Assign to', due:'Due date', priority:'Priority',
+    high:'High', medium:'Medium', low:'Low', markDone:'Mark complete', reopen:'Reopen', addUpdate:'Write an update...', send:'Send',
+    edit:'Edit', del:'Delete', save:'Save', cancel:'Cancel', search:'Search...', allStaff:'All staff', allStatus:'All tasks',
+    noTasks:'No tasks', confirmDel:'Delete this?', assignedBy:'Assigned by', completedOn:'Completed on',
+    checkIn:'Check in', checkOut:'Check out', inTime:'In time', outTime:'Out time', date:'Date', status:'Status', present:'Present', absent:'Absent', lateMark:'Late',
+    checkedInAt:'Checked in at', notCheckedIn:'You have not checked in today', dayDone:'Attendance completed for today', myAttendance:'My attendance',
+    newAnn:'Write a new announcement...', post:'Publish', noAnn:'No announcements',
+    summary:'Summary', byDept:'By department', department:'Department', designation:'Designation', exportCsv:'Export to Excel (CSV)', completionRate:'Completion rate',
+    addStaff:'Add staff', editStaff:'Edit staff', phone:'Phone', role:'Access', active:'Active', inactive:'Inactive',
+    roleAdmin:'Admin', roleManager:'Manager', roleStaff:'Staff', pwKeep:'Enter a new password only to change it', deactivate:'Deactivate',
+    companySection:'Company details', tagline:'Tagline', logo:'Logo', removeLogo:'Remove logo', primaryColor:'Primary colour', accentColor:'Accent colour',
+    defaultLang:'Default language', workStart:'Work start time', modulesSection:'Modules in use', listsSection:'Lists', onePerLine:'One per line',
+    designations:'Designations', departments:'Departments', taskFields:'Extra task fields (e.g. Customer, Location)', poweredBy:'Show "Powered by JC Soft"',
+    saved:'Saved', changePw:'Change password', oldPw:'Current password', newPw:'New password', myAccount:'My account',
+    e_bad_login:'Wrong username or password.', e_missing_fields:'Please fill in all required fields.', e_bad_username:'Username: lowercase English letters and numbers only (at least 3).',
+    e_short_password:'Password must be at least 6 characters.', e_username_taken:'This username is already in use.', e_forbidden:'You do not have permission for this.',
+    e_unauthorized:'Please log in again.', e_not_found:'Not found.', e_already_in:'Already checked in today.', e_not_in:'Please check in first.',
+    e_already_out:'Already checked out today.', e_bad_password:'Current password is wrong.', e_cannot_change_self:'You cannot change your own access or deactivate yourself.',
+    language:'Language', enabledLangs:'Languages available to staff',
+    setupCode:'Setup code', e_bad_code:'The setup code is wrong.', e_too_many:'Too many wrong passwords. Try again in 15 minutes.',
+    e_already_setup:'The company is already set up.', e_server_error:'Something went wrong. Please try again.', e_network:'Please check your internet connection.',
+  },
+};
+
+Object.assign(T, EXTRA_LANGS);
+const st = { mode: 'demo', token: null, lang: 'ml', tab: 'dashboard', period: 'month', f: { status: 'pending', user: '', q: '' }, attDate: null, data: null, pub: null };
+const LS = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}, del(k){try{localStorage.removeItem(k)}catch{}} };
+const t = (k) => (T[st.lang] || T.ml)[k] ?? T.en[k] ?? k;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const $ = (s) => document.querySelector(s);
+const app = $('#app');
+
+// ---- storage for demo mode (browser) ----
+let memDB = null;
+const localStore = {
+  _db() { if (!memDB) { try { memDB = JSON.parse(LS.get('jcod_demo') || '{}'); } catch { memDB = {}; } } return memDB; },
+  _save() { LS.set('jcod_demo', JSON.stringify(memDB)); },
+  async all(c) { return Object.values(this._db()[c] || {}).map((x) => JSON.parse(JSON.stringify(x))); },
+  async get(c, id) { const v = (this._db()[c] || {})[id]; return v ? JSON.parse(JSON.stringify(v)) : null; },
+  async put(c, id, d) { const db = this._db(); (db[c] = db[c] || {})[id] = d; this._save(); },
+  async del(c, id) { const db = this._db(); if (db[c]) delete db[c][id]; this._save(); },
+};
+
+async function api(method, path, body) {
+  if (st.mode === 'api') {
+    let r;
+    try {
+      r = await fetch('/api/' + path, { method, headers: { 'Content-Type': 'application/json', ...(st.token ? { Authorization: 'Bearer ' + st.token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    } catch { throw new Error('network'); }
+    const d = await r.json().catch(() => ({ error: 'server_error' }));
+    if (!r.ok) throw new Error(d.error || 'server_error');
+    return d;
+  }
+  const r = await Core.handle(localStore, method, path, body, st.token);
+  if (r.status !== 200) throw new Error(r.data.error);
+  return r.data;
+}
+
+function toast(msg, bad) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = msg;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 2800);
+}
+function fail(e) {
+  const code = e && e.message;
+  if (code === 'unauthorized' && st.data) { st.token = null; LS.del('jcod_token'); st.data = null; start(); }
+  toast((T[st.lang] || T.en)['e_' + code] || t('e_server_error'), true);
+}
+async function act(fn) { try { await fn(); } catch (e) { fail(e); } }
+
+function applyTheme(s) {
+  const lum = (c) => { const n = parseInt(String(c || '#1d4ed8').slice(1), 16), f = (x) => { x /= 255; return x <= .04 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); };
+  document.documentElement.style.setProperty('--pi', lum(s.primary) > .4 ? '#111827' : '#fff');
+  document.documentElement.style.setProperty('--p', s.primary || '#1d4ed8');
+  document.documentElement.style.setProperty('--a', s.accent || '#f59e0b');
+  document.title = (s.companyName || 'Office Desk') + ' — Office Desk';
+  document.documentElement.lang = st.lang;
+}
+
+// ---- dates & performance ----
+const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+function periodRange(p, today) {
+  if (p === 'today') return [today, today];
+  if (p === 'week') { const dow = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7; return [addDays(today, -dow), addDays(today, 6 - dow)]; }
+  if (p === 'month') return [today.slice(0, 8) + '01', today.slice(0, 8) + '31'];
+  if (p === 'year') return [today.slice(0, 4) + '-01-01', today.slice(0, 4) + '-12-31'];
+  return ['0000-01-01', '9999-12-31'];
+}
+const isOverdue = (tk, today) => tk.status !== 'done' && tk.due < today;
+function perf(userId, period) {
+  const { today } = st.data, tasks = st.data.stats || st.data.tasks; const [a, b] = periodRange(period, today);
+  const mine = tasks.filter((x) => x.assignee === userId && x.due >= a && x.due <= b);
+  const done = mine.filter((x) => x.status === 'done');
+  const onTime = done.filter((x) => (x.completedDate || x.due) <= x.due).length;
+  const late = done.length - onTime;
+  const overdue = mine.filter((x) => isOverdue(x, today)).length;
+  const pending = mine.length - done.length;
+  const decided = done.length + overdue; // tasks not yet due are not counted against anyone
+  const index = decided ? Math.round((100 * (onTime + 0.5 * late)) / decided) : null;
+  return { total: mine.length, done: done.length, onTime, late, overdue, pending, index };
+}
+function rankings(period) {
+  return st.data.users.filter((u) => u.active && u.role !== 'admin')
+    .map((u) => ({ u, p: perf(u.id, period) }))
+    .sort((x, y) => (y.p.index ?? -1) - (x.p.index ?? -1) || y.p.onTime - x.p.onTime)
+    .map((r, i) => ({ ...r, rank: r.p.index === null ? '–' : i + 1 }));
+}
+const uname = (id) => (st.data.users.find((u) => u.id === id) || {}).name || '—';
+const fmtDate = (iso) => { if (!iso) return ''; const [y, m, d] = iso.slice(0, 10).split('-'); return `${d}-${m}-${y}`; };
+const fmtWhen = (iso) => { const d = new Date(iso); return fmtDate(new Date(d.getTime() + 330 * 60000).toISOString()) + ' ' + new Date(d.getTime() + 330 * 60000).toISOString().slice(11, 16); };
+const mgmt = () => ['admin', 'manager'].includes(st.data.me.role);
+const roleName = (r) => t({ admin: 'roleAdmin', manager: 'roleManager', staff: 'roleStaff' }[r]);
+
+// in-page yes/no dialog (browser confirm() is blocked in some viewers)
+function ask(msg) {
+  return new Promise((res) => {
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal"><h3>${esc(msg)}</h3><div class="actions"><button class="btn sec" data-n>${t('cancel')}</button><button class="btn bad" data-y>${t('del')}</button></div></div>`;
+    document.body.appendChild(bg);
+    const done = (v) => { bg.remove(); res(v); };
+    bg.querySelector('[data-n]').onclick = () => done(false); bg.querySelector('[data-y]').onclick = () => done(true);
+    bg.onclick = (e) => { if (e.target === bg) done(false); };
+  });
+}
+
+// ---- modal ----
+function modal(html, onSubmit) {
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg';
+  bg.innerHTML = `<form class="modal">${html}<div class="actions"><button type="button" class="btn sec" data-x>${t('cancel')}</button><button class="btn">${t('save')}</button></div></form>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.querySelector('[data-x]').onclick = close;
+  bg.onclick = (e) => { if (e.target === bg) close(); };
+  bg.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target).entries());
+    try { await onSubmit(fd, e.target); close(); } catch (er) { fail(er); }
+  };
+  const first = bg.querySelector('input,select,textarea'); if (first) first.focus();
+}
+
+// ---- boot ----
+async function start() {
+  st.token = LS.get('jcod_token');
+  st.mode = 'demo';
+  if (/^https?:$/.test(location.protocol)) {
+    try { const r = await fetch('/api/status', { headers: { Accept: 'application/json' } }); if (r.ok) { const d = await r.json(); if (typeof d.setup === 'boolean') { st.mode = 'api'; } } } catch {}
+  }
+  const s = await api('GET', 'status');
+  st.pub = s.settings;
+  st.lang = LS.get('jcod_lang') || s.settings.lang || 'ml';
+  if (!T[st.lang]) st.lang = 'ml';
+  applyTheme(s.settings); st.needCode = s.needCode;
+  if (!s.setup && st.mode === 'demo' && location.hash !== '#new') { await Core.seedDemo(localStore); return start(); }
+  if (st.mode === 'demo' && s.setup && !st.linkRead) {
+    st.linkRead = true;
+    const q = new URLSearchParams(location.search), co = (q.get('co') || '').trim().slice(0, 60), lg = q.get('lang');
+    if (lg && T[lg]) LS.set('jcod_lang', lg);
+    if (co && co !== s.settings.companyName) await localStore.put('settings', 'main', { ...(await localStore.get('settings', 'main')), companyName: co, tagline: '' });
+    if (lg || co) return start();
+  }
+  if (!s.setup) return renderSetup();
+  if (!st.token) return renderLogin();
+  try { await load(); render(); } catch (e) { st.token = null; LS.del('jcod_token'); renderLogin(); }
+}
+async function load() { st.data = await api('GET', 'bootstrap'); applyTheme(st.data.settings); if (!st.attDate) st.attDate = st.data.today; }
+async function reload() { await load(); render(); }
+
+function demoBar() { return st.mode === 'demo' ? `<div class="demo-bar">${t('demoMode')} <a href="#" id="resetDemo">${t('resetDemo')}</a></div>` : ''; }
+function bindDemoReset() {
+  const a = $('#resetDemo'); if (!a) return;
+  a.onclick = async (e) => { e.preventDefault(); if (!(await ask(t('resetDemo') + '?'))) return; LS.del('jcod_demo'); LS.del('jcod_token'); memDB = null; st.data = null; start(); };
+}
+function enabledLangs() {
+  const l = ((st.data && st.data.settings.languages) || (st.pub && st.pub.languages) || LANGS.map((x) => x.code));
+  return LANGS.filter((x) => l.includes(x.code) || x.code === st.lang);
+}
+function langToggle() {
+  const list = enabledLangs();
+  if (list.length < 2) return '';
+  return `<select class="chip" id="langBtn" aria-label="${t('language')}">${list.map((x) => `<option value="${x.code}" ${x.code === st.lang ? 'selected' : ''}>${x.label}</option>`).join('')}</select>`;
+}
+function bindLang(rerender) { const b = $('#langBtn'); if (b) b.onchange = () => { st.lang = b.value; LS.set('jcod_lang', st.lang); document.documentElement.lang = st.lang; rerender(); }; }
+const logoImg = (s, h) => (s.logo ? `<img src="${esc(s.logo)}" alt="" style="height:${h}px">` : '');
+const powered = (s) => (s.poweredBy !== false ? `<div class="foot">Powered by <b>JC Soft</b></div>` : '');
+
+function renderSetup() {
+  app.innerHTML = `${demoBar()}<div class="center"><div class="card login">
+    <div style="text-align:right">${langToggle()}</div>
+    <h2>${t('setupTitle')}</h2><p class="sub">${t('setupSub')}</p>
+    <form id="f">
+      ${st.needCode ? `<label>${t('setupCode')}</label><input name="setupCode" required autocomplete="off">` : ''}<label>${t('companyName')}</label><input name="companyName" required>
+      <label>${t('yourName')}</label><input name="adminName" required>
+      <label>${t('username')}</label><input name="username" required autocomplete="username" placeholder="admin">
+      <label>${t('password')}</label><input name="password" type="password" required minlength="6" autocomplete="new-password">
+      <div style="margin-top:16px"><button class="btn" style="width:100%">${t('createCompany')}</button></div>
+    </form>
+    ${st.mode === 'demo' ? `<p class="sub" style="margin-top:14px">${t('or')}</p><button class="btn sec" style="width:100%" id="seed">${t('seedDemo')}</button>` : ''}
+  </div></div>`;
+  if ($('#langBtn')) $('#langBtn').style.cssText = 'background:#fff;color:#111;border-color:#ddd';
+  bindLang(renderSetup); bindDemoReset();
+  $('#f').onsubmit = (e) => { e.preventDefault(); act(async () => {
+    const fd = Object.fromEntries(new FormData(e.target).entries());
+    await api('POST', 'setup', { ...fd, lang: st.lang });
+    const r = await api('POST', 'login', fd); st.token = r.token; LS.set('jcod_token', r.token); await reload();
+  }); };
+  const sd = $('#seed'); if (sd) sd.onclick = () => act(async () => { sd.disabled = true; await Core.seedDemo(localStore); start(); });
+}
+
+function renderLogin() {
+  const s = st.pub || {};
+  app.innerHTML = `${demoBar()}<div class="center"><div class="card login">
+    <div style="text-align:right">${langToggle()}</div>
+    <div class="logo">${logoImg(s, 70)}</div>
+    <h2>${esc(s.companyName || '')}</h2><p class="sub">${t('loginTitle')}</p>
+    <form id="f">
+      <label>${t('username')}</label><input name="username" required autocomplete="username" autocapitalize="none">
+      <label>${t('password')}</label><input name="password" type="password" required autocomplete="current-password">
+      <div style="margin-top:16px"><button class="btn" style="width:100%">${t('login')}</button></div>
+    </form>
+    ${st.mode === 'demo' ? `<p class="sub" style="margin-top:16px">${t('seedDemo')}</p><div class="row" style="flex-wrap:wrap">${[['admin', 'Rajesh Menon · MD'], ['manager', 'Anitha Nair · Manager'], ['suresh', 'Suresh Kumar · Staff']].map((x) => `<button type="button" class="btn sec" style="flex:1 1 100%" data-demo="${x[0]}">${x[1]}</button>`).join('')}</div>` : ''}
+    ${powered(s)}
+  </div></div>`;
+  if ($('#langBtn')) $('#langBtn').style.cssText = 'background:#fff;color:#111;border-color:#ddd';
+  bindLang(renderLogin); bindDemoReset();
+  document.querySelectorAll('[data-demo]').forEach((x) => { x.onclick = () => act(async () => {
+    const r = await api('POST', 'login', { username: x.dataset.demo, password: 'demo123' });
+    st.token = r.token; LS.set('jcod_token', r.token); st.tab = 'dashboard'; await reload();
+  }); });
+  $('#f').onsubmit = (e) => { e.preventDefault(); act(async () => {
+    const r = await api('POST', 'login', Object.fromEntries(new FormData(e.target).entries()));
+    st.token = r.token; LS.set('jcod_token', r.token); st.tab = 'dashboard'; await reload();
+  }); };
+}
+
+// ---- main shell ----
+function tabsFor() {
+  const m = st.data.settings.modules, list = ['dashboard', 'tasks'];
+  if (m.attendance) list.push('attendance');
+  if (m.announcements) list.push('announcements');
+  if (m.reports && mgmt()) list.push('reports');
+  if (mgmt()) list.push('staff');
+  if (st.data.me.role === 'admin') list.push('settings');
+  return list;
+}
+function render() {
+  const s = st.data.settings, me = st.data.me, tabs = tabsFor();
+  if (!tabs.includes(st.tab)) st.tab = 'dashboard';
+  app.innerHTML = `${demoBar()}
+  <header>${s.logo ? `<img src="${esc(s.logo)}" alt="">` : ''}
+    <div class="brand"><h1>${esc(s.companyName)}</h1>${s.tagline ? `<small>${esc(s.tagline)}</small>` : ''}</div>
+    <div class="hdr-right"><button class="chip" id="meBtn">👤 ${esc(me.name)}</button>${langToggle()}<button class="chip" id="outBtn">${t('logout')}</button></div>
+  </header>
+  <nav>${tabs.map((x) => `<button data-tab="${x}" class="${x === st.tab ? 'on' : ''}">${t(x)}</button>`).join('')}</nav>
+  <main id="view"></main>${powered(s)}`;
+  document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; render(); }));
+  $('#outBtn').onclick = () => act(async () => { try { await api('POST', 'logout'); } catch {} st.token = null; LS.del('jcod_token'); st.data = null; renderLogin(); });
+  $('#meBtn').onclick = changePassword;
+  bindLang(render); bindDemoReset();
+  ({ dashboard: viewDashboard, tasks: viewTasks, attendance: viewAttendance, announcements: viewAnn, reports: viewReports, staff: viewStaff, settings: viewSettings })[st.tab]();
+}
+
+function periodSeg() {
+  return `<div class="seg">${['today', 'week', 'month', 'year', 'all'].map((p) => `<button data-p="${p}" class="${p === st.period ? 'on' : ''}">${t(p)}</button>`).join('')}</div>`;
+}
+function bindPeriod() { document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { st.period = b.dataset.p; render(); })); }
+
+function perfTable(rows) {
+  if (!rows.length) return `<div class="empty">—</div>`;
+  return `<div class="tbl"><table><tr><th>${t('rank')}</th><th>${t('name')}</th><th>${t('total')}</th><th>${t('onTime')}</th><th>${t('late')}</th><th>${t('overdue')}</th><th>${t('perfIndex')}</th></tr>
+  ${rows.map((r) => `<tr><td class="rank">${r.rank}</td><td><b>${esc(r.u.name)}</b><div class="meta">${esc(r.u.designation || '')}</div></td><td>${r.p.total}</td><td>${r.p.onTime}</td><td>${r.p.late}</td>
+  <td style="color:${r.p.overdue ? 'var(--bad)' : 'inherit'}">${r.p.overdue}</td>
+  <td><div class="row"><div class="bar" style="flex:1"><i style="width:${r.p.index ?? 0}%;background:${(r.p.index ?? 0) >= 75 ? 'var(--ok)' : (r.p.index ?? 0) >= 50 ? 'var(--warn)' : 'var(--bad)'}"></i></div><b>${r.p.index ?? '–'}</b></div></td></tr>`).join('')}</table></div>`;
+}
+
+function viewDashboard() {
+  const { tasks, today, me, attendance, announcements, settings } = st.data, v = $('#view');
+  if (mgmt()) {
+    const pend = tasks.filter((x) => x.status !== 'done').length, over = tasks.filter((x) => isOverdue(x, today)).length;
+    const doneT = tasks.filter((x) => x.completedDate === today).length, pres = attendance.filter((a) => a.date === today).length;
+    const recent = [...st.data.updates].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8);
+    v.innerHTML = `<div class="toolbar"><h2>${t('hello')}, ${esc(me.name)}</h2>${me.role !== 'staff' ? `<button class="btn" id="nt">+ ${t('newTask')}</button>` : ''}</div>
+    <div class="grid g4">
+      <div class="card stat red"><div class="n">${pend}</div><div class="l">${t('pending')}</div></div>
+      <div class="card stat amber"><div class="n">${over}</div><div class="l">${t('overdue')}</div></div>
+      <div class="card stat green"><div class="n">${doneT}</div><div class="l">${t('doneToday')}</div></div>
+      ${settings.modules.attendance ? `<div class="card stat blue"><div class="n">${pres}/${st.data.users.filter((u) => u.active).length}</div><div class="l">${t('presentToday')}</div></div>` : ''}
+    </div>
+    <div class="card" style="margin-top:14px"><div class="toolbar"><h3 style="margin:0 auto 0 0">${t('performance')}</h3>${periodSeg()}</div>${perfTable(rankings(st.period))}</div>
+    <div class="card" style="margin-top:14px"><h3>${t('recentUpdates')}</h3>${recent.length ? recent.map((u) => {
+      const tk = tasks.find((x) => x.id === u.taskId) || {};
+      return `<div class="upd" style="margin-bottom:6px"><b>${esc(uname(u.userId))}</b> · ${esc(tk.title || '')}<br>${esc(u.text)}<div class="meta">${fmtWhen(u.at)}</div></div>`; }).join('') : `<div class="empty">—</div>`}</div>`;
+    $('#nt').onclick = () => taskForm();
+    bindPeriod();
+    return;
+  }
+  const mine = tasks, p = perf(me.id, st.period), r = rankings(st.period).find((x) => x.u.id === me.id);
+  const att = attendance.find((a) => a.date === today);
+  v.innerHTML = `<div class="toolbar"><h2>${t('hello')}, ${esc(me.name)}</h2>${periodSeg()}</div>
+  <div class="grid g4">
+    <div class="card stat red"><div class="n">${mine.filter((x) => x.status !== 'done').length}</div><div class="l">${t('pending')}</div></div>
+    <div class="card stat amber"><div class="n">${mine.filter((x) => isOverdue(x, today)).length}</div><div class="l">${t('overdue')}</div></div>
+    <div class="card stat green"><div class="n">${p.done}</div><div class="l">${t('done')} (${t(st.period)})</div></div>
+    <div class="card stat blue"><div class="n">${r ? r.rank : '–'}</div><div class="l">${t('myRank')} · ${t('perfIndex')}: ${p.index ?? '–'}</div></div>
+  </div>
+  ${settings.modules.attendance ? `<div class="card" style="margin-top:14px">${attWidget(att)}</div>` : ''}
+  ${settings.modules.announcements && announcements[0] ? `<div class="card ann" style="margin-top:14px"><b>📢 ${t('announcements')}</b><div>${esc(announcements[0].text)}</div><div class="meta">${fmtWhen(announcements[0].at)}</div></div>` : ''}
+  <h3 style="margin:18px 0 10px">${t('myTasks')}</h3><div class="grid" id="tl"></div>`;
+  bindPeriod(); bindAtt();
+  renderTaskList($('#tl'), mine.filter((x) => x.status !== 'done').sort((a, b) => a.due.localeCompare(b.due)));
+}
+
+// ---- tasks ----
+function taskCard(tk) {
+  const today = st.data.today, over = isOverdue(tk, today), canDone = tk.status !== 'done' && (mgmt() || tk.assignee === st.data.me.id);
+  const ups = st.data.updates.filter((u) => u.taskId === tk.id).sort((a, b) => a.at.localeCompare(b.at));
+  const extra = Object.entries(tk.extra || {}).filter(([, v]) => v);
+  const lateDone = tk.status === 'done' && (tk.completedDate || tk.due) > tk.due;
+  return `<div class="card task ${tk.status === 'done' ? 'done' : over ? 'overdue' : ''}" data-id="${tk.id}">
+    <div class="top"><span class="dot"></span><div class="tt">${esc(tk.title)}</div><span class="pill ${tk.priority}">${t(tk.priority)}</span></div>
+    ${tk.description ? `<div>${esc(tk.description)}</div>` : ''}
+    <div class="meta"><span>👤 ${esc(uname(tk.assignee))}</span><span>📅 ${fmtDate(tk.due)}</span>
+      ${tk.status === 'done' ? `<span class="pill ${lateDone ? 'late' : 'done'}">✓ ${t('done')} ${fmtDate(tk.completedDate)}${lateDone ? ' · ' + t('late') : ''}</span>` : over ? `<span class="pill pending">${t('overdue')}</span>` : `<span class="pill pending">${t('pending')}</span>`}
+      ${extra.map(([k, v]) => `<span>${esc(k)}: <b>${esc(v)}</b></span>`).join('')}</div>
+    ${ups.map((u) => `<div class="upd"><b>${esc(uname(u.userId))}:</b> ${esc(u.text)} <span class="meta" style="display:inline">· ${fmtWhen(u.at)}</span></div>`).join('')}
+    <div class="row"><input placeholder="${t('addUpdate')}" data-upd maxlength="1000"><button class="btn sec sm" data-send>${t('send')}</button></div>
+    <div class="row" style="flex-wrap:wrap">
+      ${canDone ? `<button class="btn ok" data-done>✓ ${t('markDone')}</button>` : ''}
+      ${tk.status === 'done' && mgmt() ? `<button class="btn sec sm" data-reopen>${t('reopen')}</button>` : ''}
+      ${mgmt() ? `<span style="flex:1"></span><button class="btn sec sm" data-edit>${t('edit')}</button><button class="btn sec sm" data-del>${t('del')}</button>` : ''}
+    </div></div>`;
+}
+function renderTaskList(el, list) {
+  el.innerHTML = list.length ? list.map(taskCard).join('') : `<div class="card empty">${t('noTasks')}</div>`;
+  el.querySelectorAll('.task').forEach((c) => {
+    const id = c.dataset.id, tk = st.data.tasks.find((x) => x.id === id);
+    const q = (s) => c.querySelector(s);
+    const send = () => act(async () => { const v = q('[data-upd]').value.trim(); if (!v) return; await api('POST', `tasks/${id}/updates`, { text: v }); await reload(); });
+    q('[data-send]').onclick = send;
+    q('[data-upd]').onkeydown = (e) => { if (e.key === 'Enter') send(); };
+    if (q('[data-done]')) q('[data-done]').onclick = () => act(async () => { await api('PUT', `tasks/${id}`, { status: 'done' }); toast('✓ ' + t('done')); await reload(); });
+    if (q('[data-reopen]')) q('[data-reopen]').onclick = () => act(async () => { await api('PUT', `tasks/${id}`, { status: 'pending' }); await reload(); });
+    if (q('[data-edit]')) q('[data-edit]').onclick = () => taskForm(tk);
+    if (q('[data-del]')) q('[data-del]').onclick = async () => { if (await ask(t('confirmDel'))) act(async () => { await api('DELETE', `tasks/${id}`); await reload(); }); };
+  });
+}
+function taskForm(tk) {
+  const s = st.data.settings, users = st.data.users.filter((u) => u.active || (tk && u.id === tk.assignee));
+  const opt = (v, cur, label) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(label)}</option>`;
+  modal(`<h3>${tk ? t('editTask') : t('newTask')}</h3>
+    <label>${t('title')} *</label><input name="title" required maxlength="200" value="${esc(tk?.title || '')}">
+    <label>${t('description')}</label><textarea name="description" rows="3" maxlength="3000">${esc(tk?.description || '')}</textarea>
+    <label>${t('assignTo')} *</label><select name="assignee" required><option value=""></option>${users.map((u) => opt(u.id, tk?.assignee, u.name + (u.designation ? ' — ' + u.designation : ''))).join('')}</select>
+    <div class="grid g2" style="gap:10px"><div><label>${t('due')}</label><input type="date" name="due" value="${tk?.due || st.data.today}"></div>
+    <div><label>${t('priority')}</label><select name="priority">${['high', 'medium', 'low'].map((p) => opt(p, tk?.priority || 'medium', t(p))).join('')}</select></div></div>
+    ${s.taskFields.map((f, i) => `<label>${esc(f)}</label><input name="x${i}" value="${esc((tk?.extra || {})[f] || '')}" maxlength="300">`).join('')}`,
+  async (fd) => {
+    const extra = {}; s.taskFields.forEach((f, i) => { if (fd['x' + i]) extra[f] = fd['x' + i]; });
+    const body = { title: fd.title, description: fd.description, assignee: fd.assignee, due: fd.due, priority: fd.priority, extra };
+    if (tk) await api('PUT', `tasks/${tk.id}`, body); else await api('POST', 'tasks', body);
+    toast(t('saved')); await reload();
+  });
+}
+function viewTasks() {
+  const v = $('#view'), f = st.f, users = st.data.users.filter((u) => u.active);
+  v.innerHTML = `<div class="toolbar"><h2>${t('tasks')}</h2>${mgmt() ? `<button class="btn" id="nt">+ ${t('newTask')}</button>` : ''}</div>
+  <div class="toolbar">
+    <select id="fs">${['all', 'pending', 'overdue', 'done'].map((x) => `<option value="${x}" ${f.status === x ? 'selected' : ''}>${x === 'all' ? t('allStatus') : t(x)}</option>`).join('')}</select>
+    ${mgmt() ? `<select id="fu"><option value="">${t('allStaff')}</option>${users.map((u) => `<option value="${u.id}" ${f.user === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>` : ''}
+    <input id="fq" placeholder="${t('search')}" value="${esc(f.q)}">
+  </div><div class="grid" id="tl"></div>`;
+  const draw = () => {
+    const today = st.data.today, q = f.q.toLowerCase();
+    let list = st.data.tasks.filter((x) =>
+      (f.status === 'all' || (f.status === 'done' ? x.status === 'done' : f.status === 'overdue' ? isOverdue(x, today) : x.status !== 'done')) &&
+      (!f.user || x.assignee === f.user) &&
+      (!q || (x.title + ' ' + x.description + ' ' + Object.values(x.extra || {}).join(' ') + ' ' + uname(x.assignee)).toLowerCase().includes(q)));
+    list.sort((a, b) => (a.status === 'done') - (b.status === 'done') || (a.status === 'done' ? b.due.localeCompare(a.due) : a.due.localeCompare(b.due)));
+    renderTaskList($('#tl'), list.slice(0, 300));
+  };
+  $('#fs').onchange = (e) => { f.status = e.target.value; draw(); };
+  if ($('#fu')) $('#fu').onchange = (e) => { f.user = e.target.value; draw(); };
+  $('#fq').oninput = (e) => { f.q = e.target.value; draw(); };
+  if ($('#nt')) $('#nt').onclick = () => taskForm();
+  draw();
+}
+
+// ---- attendance ----
+function attWidget(att) {
+  return `<div class="row" style="flex-wrap:wrap;gap:14px"><div style="flex:1"><b>${t('attendance')} — ${fmtDate(st.data.today)}</b><div class="meta">
+    ${att ? `${t('checkedInAt')}: <b>${att.inAt}</b>${att.late ? ` <span class="pill late">${t('lateMark')}</span>` : ''}${att.outAt ? ` · ${t('outTime')}: <b>${att.outAt}</b>` : ''}` : t('notCheckedIn')}</div></div>
+    ${!att ? `<button class="btn ok big" data-att="in">${t('checkIn')}</button>` : !att.outAt ? `<button class="btn bad big" data-att="out">${t('checkOut')}</button>` : `<span class="pill done">✓ ${t('dayDone')}</span>`}</div>`;
+}
+function bindAtt() {
+  document.querySelectorAll('[data-att]').forEach((b) => (b.onclick = () => act(async () => { await api('POST', 'attendance', { action: b.dataset.att }); toast('✓'); await reload(); })));
+}
+function viewAttendance() {
+  const v = $('#view'), { attendance, today, me } = st.data;
+  const mineToday = attendance.find((a) => a.userId === me.id && a.date === today);
+  let html = `<div class="toolbar"><h2>${t('attendance')}</h2></div><div class="card">${attWidget(mineToday)}</div>`;
+  if (mgmt()) {
+    const d = st.attDate, users = st.data.users.filter((u) => u.active);
+    html += `<div class="card" style="margin-top:14px"><div class="toolbar"><h3 style="margin:0 auto 0 0">${t('date')}</h3><input type="date" id="ad" value="${d}" max="${today}"></div>
+    <div class="tbl"><table><tr><th>${t('name')}</th><th>${t('designation')}</th><th>${t('inTime')}</th><th>${t('outTime')}</th><th>${t('status')}</th></tr>
+    ${users.map((u) => { const a = attendance.find((x) => x.userId === u.id && x.date === d);
+      return `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.designation || '')}</td><td>${a ? a.inAt : '—'}</td><td>${a && a.outAt ? a.outAt : '—'}</td>
+      <td>${a ? `<span class="pill ${a.late ? 'late' : 'done'}">${a.late ? t('lateMark') : t('present')}</span>` : `<span class="pill pending">${t('absent')}</span>`}</td></tr>`; }).join('')}
+    </table></div></div>`;
+  } else {
+    const mine = attendance.filter((a) => a.userId === me.id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 60);
+    html += `<div class="card" style="margin-top:14px"><h3>${t('myAttendance')}</h3><div class="tbl"><table><tr><th>${t('date')}</th><th>${t('inTime')}</th><th>${t('outTime')}</th><th>${t('status')}</th></tr>
+    ${mine.map((a) => `<tr><td>${fmtDate(a.date)}</td><td>${a.inAt}</td><td>${a.outAt || '—'}</td><td><span class="pill ${a.late ? 'late' : 'done'}">${a.late ? t('lateMark') : t('present')}</span></td></tr>`).join('') || `<tr><td colspan="4" class="empty">—</td></tr>`}</table></div></div>`;
+  }
+  v.innerHTML = html;
+  bindAtt();
+  if ($('#ad')) $('#ad').onchange = (e) => { st.attDate = e.target.value || today; viewAttendance(); };
+}
+
+// ---- announcements ----
+function viewAnn() {
+  const v = $('#view'), list = st.data.announcements;
+  v.innerHTML = `<div class="toolbar"><h2>${t('announcements')}</h2></div>
+  ${mgmt() ? `<div class="card" style="margin-bottom:14px"><textarea id="at" rows="3" placeholder="${t('newAnn')}" maxlength="2000"></textarea><div style="text-align:right;margin-top:8px"><button class="btn" id="ap">${t('post')}</button></div></div>` : ''}
+  <div class="grid">${list.length ? list.map((a) => `<div class="card ann"><div style="white-space:pre-wrap">${esc(a.text)}</div><div class="meta"><span>${esc(uname(a.createdBy))}</span><span>${fmtWhen(a.at)}</span>
+    ${mgmt() ? `<a href="#" data-del="${a.id}" style="color:var(--bad)">${t('del')}</a>` : ''}</div></div>`).join('') : `<div class="card empty">${t('noAnn')}</div>`}</div>`;
+  if ($('#ap')) $('#ap').onclick = () => act(async () => { const x = $('#at').value.trim(); if (!x) return; await api('POST', 'announcements', { text: x }); await reload(); });
+  document.querySelectorAll('[data-del]').forEach((a) => (a.onclick = async (e) => { e.preventDefault(); if (await ask(t('confirmDel'))) act(async () => { await api('DELETE', 'announcements/' + a.dataset.del); await reload(); }); }));
+}
+
+// ---- reports ----
+function barChart(rows) {
+  const data = rows.filter((r) => r.p.index !== null);
+  if (!data.length) return '';
+  const w = 640, bh = 26, h = data.length * bh + 10, lw = 150;
+  return `<svg class="svgchart" viewBox="0 0 ${w} ${h}" width="100%" role="img">${data.map((r, i) => {
+    const y = 5 + i * bh, bw = ((w - lw - 50) * r.p.index) / 100, c = r.p.index >= 75 ? '#16a34a' : r.p.index >= 50 ? '#d97706' : '#dc2626';
+    return `<text x="${lw - 8}" y="${y + 16}" text-anchor="end">${esc(r.u.name.slice(0, 22))}</text><rect x="${lw}" y="${y + 4}" width="${w - lw - 50}" height="16" rx="5" fill="#eef2f7"/><rect x="${lw}" y="${y + 4}" width="${Math.max(bw, 2)}" height="16" rx="5" fill="${c}"/><text x="${lw + bw + 6}" y="${y + 16}">${r.p.index}</text>`; }).join('')}</svg>`;
+}
+function viewReports() {
+  const v = $('#view'), { tasks, today } = st.data, [a, b] = periodRange(st.period, today);
+  const inP = tasks.filter((x) => x.due >= a && x.due <= b), done = inP.filter((x) => x.status === 'done');
+  const onTime = done.filter((x) => (x.completedDate || x.due) <= x.due).length, over = inP.filter((x) => isOverdue(x, today)).length;
+  const rows = rankings(st.period), depts = {};
+  st.data.users.forEach((u) => { const d = u.department || '—'; const p = perf(u.id, st.period); depts[d] = depts[d] || { total: 0, done: 0, overdue: 0 }; depts[d].total += p.total; depts[d].done += p.done; depts[d].overdue += p.overdue; });
+  const rate = inP.length ? Math.round((100 * done.length) / inP.length) : 0;
+  v.innerHTML = `<div class="toolbar"><h2>${t('reports')}</h2>${periodSeg()}<button class="btn sec" id="csv">⬇ ${t('exportCsv')}</button></div>
+  <div class="grid g4">
+    <div class="card stat blue"><div class="n">${inP.length}</div><div class="l">${t('total')}</div></div>
+    <div class="card stat green"><div class="n">${done.length}</div><div class="l">${t('done')} · ${t('onTime')}: ${onTime}</div></div>
+    <div class="card stat red"><div class="n">${over}</div><div class="l">${t('overdue')}</div></div>
+    <div class="card stat amber"><div class="n">${rate}%</div><div class="l">${t('completionRate')}</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>${t('perfIndex')}</h3>${barChart(rows) || '<div class="empty">—</div>'}</div>
+  <div class="card" style="margin-top:14px"><h3>${t('performance')}</h3>${perfTable(rows)}</div>
+  <div class="card" style="margin-top:14px"><h3>${t('byDept')}</h3><div class="tbl"><table><tr><th>${t('department')}</th><th>${t('total')}</th><th>${t('done')}</th><th>${t('overdue')}</th><th>${t('completionRate')}</th></tr>
+  ${Object.entries(depts).filter(([, x]) => x.total).map(([d, x]) => `<tr><td><b>${esc(d)}</b></td><td>${x.total}</td><td>${x.done}</td><td>${x.overdue}</td><td>${Math.round((100 * x.done) / x.total)}%</td></tr>`).join('') || `<tr><td colspan="5" class="empty">—</td></tr>`}</table></div></div>`;
+  bindPeriod();
+  $('#csv').onclick = () => {
+    const fields = st.data.settings.taskFields;
+    const head = [t('title'), t('assignTo'), t('department'), t('due'), t('priority'), t('status'), t('completedOn'), ...fields];
+    const lines = inP.map((x) => { const u = st.data.users.find((y) => y.id === x.assignee) || {};
+      return [x.title, u.name, u.department, fmtDate(x.due), t(x.priority), x.status === 'done' ? t('done') : isOverdue(x, today) ? t('overdue') : t('pending'), fmtDate(x.completedDate), ...fields.map((f) => (x.extra || {})[f] || '')]; });
+    const csv = '﻿' + [head, ...lines].map((r) => r.map((c) => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const aEl = document.createElement('a'); aEl.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    aEl.download = `tasks-${st.period}-${today}.csv`; document.body.appendChild(aEl); aEl.click(); aEl.remove();
+  };
+}
+
+// ---- staff ----
+function staffForm(u) {
+  const s = st.data.settings, isAdmin = st.data.me.role === 'admin';
+  const opt = (v, cur, label) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(label ?? v)}</option>`;
+  const desig = [...new Set([...s.designations, ...(u?.designation ? [u.designation] : [])])];
+  const depts = [...new Set([...s.departments, ...(u?.department ? [u.department] : [])])];
+  modal(`<h3>${u ? t('editStaff') : t('addStaff')}</h3>
+    <label>${t('name')} *</label><input name="name" required maxlength="80" value="${esc(u?.name || '')}">
+    <div class="grid g2" style="gap:10px"><div><label>${t('username')} *</label><input name="username" required autocapitalize="none" pattern="[a-z0-9._\\-]{3,40}" value="${esc(u?.username || '')}"></div>
+    <div><label>${t('password')} ${u ? '' : '*'}</label><input name="password" type="password" ${u ? '' : 'required'} minlength="6" autocomplete="new-password" placeholder="${u ? t('pwKeep') : ''}"></div></div>
+    <label>${t('phone')}</label><input name="phone" maxlength="20" value="${esc(u?.phone || '')}">
+    <div class="grid g2" style="gap:10px"><div><label>${t('designation')}</label><select name="designation"><option value=""></option>${desig.map((d) => opt(d, u?.designation)).join('')}</select></div>
+    <div><label>${t('department')}</label><select name="department"><option value=""></option>${depts.map((d) => opt(d, u?.department)).join('')}</select></div></div>
+    <label>${t('role')}</label><select name="role">${(isAdmin ? ['staff', 'manager', 'admin'] : ['staff', 'manager']).map((r) => opt(r, u?.role || 'staff', roleName(r))).join('')}</select>
+    <label class="check"><input type="checkbox" name="active" ${!u || u.active ? 'checked' : ''}> ${t('active')}</label>`,
+  async (fd) => {
+    const body = { ...fd, active: fd.active === 'on', username: (fd.username || '').toLowerCase() };
+    if (!body.password) delete body.password;
+    if (u) await api('PUT', `users/${u.id}`, body); else await api('POST', 'users', body);
+    toast(t('saved')); await reload();
+  });
+}
+function viewStaff() {
+  const v = $('#view'), users = [...st.data.users].sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
+  v.innerHTML = `<div class="toolbar"><h2>${t('staff')}</h2><button class="btn" id="ns">+ ${t('addStaff')}</button></div>
+  <div class="card tbl"><table><tr><th>${t('name')}</th><th>${t('username')}</th><th>${t('designation')}</th><th>${t('department')}</th><th>${t('role')}</th><th>${t('status')}</th><th></th></tr>
+  ${users.map((u) => `<tr style="${u.active ? '' : 'opacity:.55'}"><td><b>${esc(u.name)}</b>${u.phone ? `<div class="meta">📞 ${esc(u.phone)}</div>` : ''}</td><td>${esc(u.username)}</td><td>${esc(u.designation || '')}</td><td>${esc(u.department || '')}</td>
+  <td>${roleName(u.role)}</td><td><span class="pill ${u.active ? 'done' : 'pending'}">${u.active ? t('active') : t('inactive')}</span></td>
+  <td>${st.data.me.role === 'admin' || u.role !== 'admin' ? `<button class="btn sec sm" data-e="${u.id}">${t('edit')}</button>` : ''}</td></tr>`).join('')}</table></div>`;
+  $('#ns').onclick = () => staffForm();
+  document.querySelectorAll('[data-e]').forEach((b) => (b.onclick = () => staffForm(st.data.users.find((x) => x.id === b.dataset.e))));
+}
+
+// ---- settings ----
+function resizeImage(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const img = new Image(); img.onload = () => {
+      const max = 256, sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/png')); }; img.onerror = rej; img.src = r.result; };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+function viewSettings() {
+  const v = $('#view'), s = st.data.settings; let logo = s.logo;
+  v.innerHTML = `<div class="toolbar"><h2>${t('settings')}</h2></div><form id="sf" class="grid g2">
+  <div class="card"><h3>${t('companySection')}</h3>
+    <label>${t('companyName')}</label><input name="companyName" required maxlength="100" value="${esc(s.companyName)}">
+    <label>${t('tagline')}</label><input name="tagline" maxlength="150" value="${esc(s.tagline)}">
+    <label>${t('logo')}</label><div class="row"><div id="lp" style="width:64px;height:64px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden">${logo ? `<img src="${esc(logo)}" style="max-width:100%;max-height:100%">` : ''}</div>
+      <input type="file" accept="image/*" id="lf"><button type="button" class="btn sec sm" id="lr">${t('removeLogo')}</button></div>
+    <div class="grid g2" style="gap:10px;grid-template-columns:1fr 1fr"><div><label>${t('primaryColor')}</label><input type="color" name="primary" value="${s.primary}" style="height:42px;padding:3px"></div>
+    <div><label>${t('accentColor')}</label><input type="color" name="accent" value="${s.accent}" style="height:42px;padding:3px"></div></div>
+    <div class="grid g2" style="gap:10px;grid-template-columns:1fr 1fr"><div><label>${t('defaultLang')}</label><select name="lang">${LANGS.map((x) => `<option value="${x.code}" ${s.lang === x.code ? 'selected' : ''}>${x.label}</option>`).join('')}</select></div>
+    <div><label>${t('workStart')}</label><input type="time" name="workStart" value="${s.workStart}"></div></div>
+    <label>${t('enabledLangs')}</label><div style="display:flex;flex-wrap:wrap;gap:4px 16px">${LANGS.map((x) => `<label class="check" style="margin:2px 0"><input type="checkbox" name="lg_${x.code}" ${(s.languages || []).includes(x.code) ? 'checked' : ''}> ${x.label}</label>`).join('')}</div>
+    <h3 style="margin-top:18px">${t('modulesSection')}</h3>
+    ${['attendance', 'announcements', 'reports'].map((m) => `<label class="check"><input type="checkbox" name="m_${m}" ${s.modules[m] ? 'checked' : ''}> ${t(m)}</label>`).join('')}
+    <label class="check"><input type="checkbox" name="poweredBy" ${s.poweredBy !== false ? 'checked' : ''}> ${t('poweredBy')}</label>
+  </div>
+  <div class="card"><h3>${t('listsSection')}</h3><p class="meta" style="margin:0">${t('onePerLine')}</p>
+    <label>${t('designations')}</label><textarea name="designations" rows="6">${esc(s.designations.join('\n'))}</textarea>
+    <label>${t('departments')}</label><textarea name="departments" rows="5">${esc(s.departments.join('\n'))}</textarea>
+    <label>${t('taskFields')}</label><textarea name="taskFields" rows="3">${esc(s.taskFields.join('\n'))}</textarea>
+    <div style="margin-top:16px;text-align:right"><button class="btn">${t('save')}</button></div>
+  </div></form>`;
+  const preview = () => { $('#lp').innerHTML = logo ? `<img src="${esc(logo)}" style="max-width:100%;max-height:100%">` : ''; };
+  $('#lf').onchange = (e) => { const f = e.target.files[0]; if (f) resizeImage(f).then((d) => { logo = d; preview(); }).catch(() => toast(t('e_server_error'), true)); };
+  $('#lr').onclick = () => { logo = ''; $('#lf').value = ''; preview(); };
+  $('#sf').onsubmit = (e) => { e.preventDefault(); act(async () => {
+    const fd = Object.fromEntries(new FormData(e.target).entries()), lines = (x) => (x || '').split('\n').map((y) => y.trim()).filter(Boolean);
+    await api('PUT', 'settings', {
+      companyName: fd.companyName, tagline: fd.tagline, logo, primary: fd.primary, accent: fd.accent, lang: fd.lang, workStart: fd.workStart, languages: LANGS.map((x) => x.code).filter((c) => fd['lg_' + c]),
+      modules: { attendance: !!fd.m_attendance, announcements: !!fd.m_announcements, reports: !!fd.m_reports }, poweredBy: !!fd.poweredBy,
+      designations: lines(fd.designations), departments: lines(fd.departments), taskFields: lines(fd.taskFields),
+    });
+    toast(t('saved')); await reload();
+  }); };
+}
+
+function changePassword() {
+  modal(`<h3>${t('myAccount')} — ${t('changePw')}</h3>
+    <label>${t('oldPw')}</label><input type="password" name="old" required autocomplete="current-password">
+    <label>${t('newPw')}</label><input type="password" name="new" required minlength="6" autocomplete="new-password">`,
+  async (fd) => { await api('POST', 'password', fd); toast(t('saved')); });
+}
+
+new MutationObserver(() => { let n = 0; document.querySelectorAll('label:not([for])').forEach((l) => { const f = l.nextElementSibling; if (f && f.matches('input,select,textarea') && !l.querySelector('input')) { if (!f.id) f.id = 'fld' + Date.now().toString(36) + n++; l.htmlFor = f.id; } }); }).observe(app, { childList: true, subtree: true });
+start().catch(() => { app.innerHTML = `<div class="center"><div class="card">${t('e_server_error')}</div></div>`; });
+</script>
+</body>
+</html>
